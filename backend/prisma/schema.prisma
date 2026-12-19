@@ -1,0 +1,171 @@
+// The database design. Prisma reads this file to create the tables
+// and to generate the client we use for queries.
+// After changing it, run: npm run db:migrate
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+// The connection URL comes from .env (see prisma.config.js)
+datasource db {
+  provider = "postgresql"
+}
+
+enum DocumentStatus {
+  uploading
+  processing
+  ready
+  failed
+  deleting
+}
+
+enum ScopeType {
+  DOCUMENT
+  ALL
+}
+
+enum MessageRole {
+  USER
+  ASSISTANT
+}
+
+model User {
+  id             String   @id @default(uuid()) @db.Uuid
+  // Always saved in lowercase, so the same email can't register twice
+  email          String   @unique
+  name           String
+  passwordHash   String
+  // When false, answers come only from the local model
+  cloudAiEnabled Boolean  @default(true)
+  createdAt      DateTime @default(now())
+
+  sessions      Session[]
+  documents     Document[]
+  conversations Conversation[]
+}
+
+// One row per logged-in browser. Logging out deletes the row.
+model Session {
+  id        String   @id @default(uuid()) @db.Uuid
+  // We store only a hash. The real token exists only in the user's cookie.
+  tokenHash String   @unique
+  userId    String   @db.Uuid
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model Document {
+  id                 String         @id @default(uuid()) @db.Uuid
+  userId             String         @db.Uuid
+  // The name shown in the app. The user can change it.
+  name               String
+  originalFilename   String
+  // Our own random file name on disk, never the user's file name
+  storageKey         String         @unique
+  sizeBytes          Int
+  pageCount          Int?
+  status             DocumentStatus @default(processing)
+  errorMessage       String?
+  processingAttempts Int            @default(0)
+  embeddingModel     String?
+  createdAt          DateTime       @default(now())
+
+  user          User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  pages         DocumentPage[]
+  chunks        DocumentChunk[]
+  conversations Conversation[]
+
+  @@index([userId, createdAt])
+  @@index([userId, status])
+}
+
+// The text of one PDF page, used for the page preview
+model DocumentPage {
+  id         String @id @default(uuid()) @db.Uuid
+  documentId String @db.Uuid
+  pageNumber Int
+  text       String
+
+  document Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+
+  @@unique([documentId, pageNumber])
+}
+
+// A small piece of one page. This is what we search when a question is asked.
+model DocumentChunk {
+  // Chunks are inserted with raw SQL, so the database creates the id
+  id         String                     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  documentId String                     @db.Uuid
+  chunkIndex Int
+  pageNumber Int
+  content    String
+  // Prisma has no vector type, so we give it the PostgreSQL type by name.
+  // 768 is the size of the vectors made by nomic-embed-text.
+  embedding  Unsupported("vector(768)")
+
+  document Document        @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  sources  MessageSource[]
+
+  @@unique([documentId, chunkIndex])
+  // The real index is a pgvector "hnsw" index, written by hand in the first
+  // migration because Prisma can't describe it. Keep this line: without it,
+  // Prisma would delete the index in the next migration.
+  @@index([embedding], map: "DocumentChunk_embedding_idx")
+}
+
+model Conversation {
+  id         String    @id @default(uuid()) @db.Uuid
+  userId     String    @db.Uuid
+  title      String
+  scopeType  ScopeType
+  // Set only when scopeType is DOCUMENT. It becomes empty if that
+  // document is deleted, but the conversation itself is kept.
+  documentId String?   @db.Uuid
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  document Document? @relation(fields: [documentId], references: [id], onDelete: SetNull)
+  messages Message[]
+
+  @@index([userId, updatedAt])
+  @@index([documentId])
+}
+
+model Message {
+  id             String      @id @default(uuid()) @db.Uuid
+  conversationId String      @db.Uuid
+  role           MessageRole
+  content        String
+  // Which AI wrote the answer. Empty for the user's own messages.
+  provider       String?
+  model          String?
+  createdAt      DateTime    @default(now())
+
+  conversation Conversation    @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  sources      MessageSource[]
+
+  @@index([conversationId, createdAt])
+}
+
+// A citation: connects one answer to one chunk it was based on
+model MessageSource {
+  id         String  @id @default(uuid()) @db.Uuid
+  messageId  String  @db.Uuid
+  // Becomes empty when the document is deleted, so an old citation
+  // can never show text from a deleted document
+  chunkId    String? @db.Uuid
+  label      String
+  rank       Int
+  similarity Float
+
+  message Message        @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  chunk   DocumentChunk? @relation(fields: [chunkId], references: [id], onDelete: SetNull)
+
+  @@unique([messageId, label])
+  @@index([chunkId])
+}

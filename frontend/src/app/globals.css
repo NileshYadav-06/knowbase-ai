@@ -1,0 +1,83 @@
+@import "tailwindcss";
+
+/*
+  Design tokens.
+  Everything inside @theme becomes a Tailwind utility AND a normal CSS variable.
+  For example --color-primary gives us classes like bg-primary / text-primary,
+  and can also be used in plain CSS as var(--color-primary).
+*/
+@theme {
+  /* Fonts (loaded in layout.jsx). Serif is only for text that comes from a document. */
+  --font-sans: var(--font-instrument), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-source-serif), ui-serif, Georgia, serif;
+
+  /* Colors */
+  --color-background: #FAFAF8;
+  --color-surface: #FFFFFF;
+  --color-foreground: #20231F;
+  --color-muted: #666D65; /* a bit darker than the first design, so small text is readable */
+  --color-border: #E9EBE7;
+  --color-border-strong: #868D85; /* edges of inputs, which must be easy to see */
+  --color-primary: #527A64;
+  --color-primary-hover: #42634F;
+  --color-primary-soft: #EEF3EF;
+
+  /* The highlighter. Only for text that is evidence for an answer. */
+  --color-evidence: #FBE99A;
+
+  /* Status colors for badges, alerts and errors */
+  --color-success: #3D7A55;
+  --color-warning: #8F5A0C;
+  --color-danger: #B3261E;
+  --color-danger-soft: #FCEEEE;
+
+  /* Border radius */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+
+  /* Shadows */
+  --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.04);
+  --shadow-popover: 0 8px 30px rgba(0, 0, 0, 0.08);
+
+  /* Animations */
+  --animate-highlight: highlight 700ms ease-out both;
+}
+
+body {
+  background-color: var(--color-background);
+  color: var(--color-foreground);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* One consistent, clearly visible focus style for keyboard users */
+:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+/* Draws the highlighter from left to right, like a real marker */
+@keyframes highlight {
+  from {
+    background-size: 0% 100%;
+  }
+  to {
+    background-size: 100% 100%;
+  }
+}
+
+.evidence {
+  color: inherit;
+  background: linear-gradient(var(--color-evidence), var(--color-evidence)) no-repeat;
+  background-size: 100% 100%;
+}
+
+/* Respect users who ask the system for less motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::backdrop {
+    transition-duration: 0ms !important;
+    animation-duration: 0ms !important;
+  }
+}

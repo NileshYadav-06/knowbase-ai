@@ -1,0 +1,32 @@
+{
+  "name": "knowbase-backend",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node --watch --env-file-if-exists=.env src/server.js",
+    "start": "node --env-file-if-exists=.env src/server.js",
+    "test": "node --env-file-if-exists=.env --test",
+    "db:start": "powershell -NoProfile -Command \"Start-Process wsl.exe -ArgumentList '-d Ubuntu-24.04 --exec sleep infinity' -WindowStyle Hidden\"",
+    "db:stop": "wsl --terminate Ubuntu-24.04",
+    "db:migrate": "prisma migrate dev"
+  },
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "dependencies": {
+    "@prisma/adapter-pg": "7.10.1",
+    "@prisma/client": "7.10.1",
+    "bcryptjs": "3.0.3",
+    "cookie-parser": "1.4.7",
+    "express": "^5.3.0",
+    "express-rate-limit": "8.7.6",
+    "helmet": "^9.0.0",
+    "pg": "8.23.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "prisma": "7.10.1",
+    "supertest": "7.3.2"
+  }
+}

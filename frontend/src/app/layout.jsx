@@ -1,0 +1,37 @@
+import { Instrument_Sans, Source_Serif_4 } from "next/font/google";
+import { ToastProvider } from "@/components/ui/Toast";
+import { AuthProvider } from "@/lib/auth-context";
+import "./globals.css";
+
+// next/font downloads the fonts at build time and serves them from our own app,
+// so the browser never calls Google Fonts directly.
+const instrumentSans = Instrument_Sans({
+  subsets: ["latin"],
+  variable: "--font-instrument",
+});
+
+const sourceSerif = Source_Serif_4({
+  subsets: ["latin"],
+  variable: "--font-source-serif",
+});
+
+export const metadata = {
+  // Pages set only their own name, e.g. "Documents" becomes "Documents – Knowbase AI"
+  title: {
+    default: "Knowbase AI – Ask your PDFs, check every answer",
+    template: "%s – Knowbase AI",
+  },
+  description: "Ask questions about your PDFs and see the exact page behind every answer.",
+};
+
+export default function RootLayout({ children }) {
+  return (
+    <html lang="en" className={`${instrumentSans.variable} ${sourceSerif.variable}`}>
+      <body>
+        <ToastProvider>
+          <AuthProvider>{children}</AuthProvider>
+        </ToastProvider>
+      </body>
+    </html>
+  );
+}

@@ -1,0 +1,345 @@
+# ARCHITECTURE.md — Knowbase AI
+
+**Status:** Approved design (2026-12-16). Nothing here is implemented yet; `PROGRESS.md` tracks what is built and verified.
+
+References: `KNOWBASE_AI_PRD.md`, `TECH_STACK.md`.
+
+## 1. Overview
+
+Users upload text-based PDFs, the backend extracts and indexes them page by page, and users ask questions that are answered from retrieved passages with page-level citations. Answers come from Gemini (free tier) with Ollama as fallback; embeddings are always local.
+
+## 2. High-Level Architecture
+
+```mermaid
+flowchart LR
+    B[Browser] -->|"same origin: /api/*"| N[Next.js frontend<br/>pages, UI, rewrites]
+    N -->|proxy| E[Express API]
+    subgraph Backend [Express backend]
+        E --> MW[Middleware<br/>auth · validation · rate limit · errors]
+        MW --> C[Controllers]
+        C --> S[Services]
+        W[Processing worker<br/>inside Express process]
+    end
+    S --> P[(Prisma)]
+    W --> P
+    P --> DB[(PostgreSQL + pgvector)]
+    S --> FS[[Private file storage<br/>backend/storage/uploads]]
+    W --> FS
+    W -->|embeddings| O[Ollama :11434<br/>nomic-embed-text · qwen2.5:3b]
+    S -->|query embeddings + fallback answers| O
+    S -->|primary answers| G[Gemini API free tier]
+```
+
+## 3. Folder Structure
+
+```
+knowbase-ai/
+├── frontend/
+│   ├── next.config.mjs           # rewrites /api/* → Express
+│   ├── postcss.config.mjs        # Tailwind 4 plugin
+│   └── src/
+│       ├── proxy.js              # redirect logged-out users (UX only; Express enforces auth)
+│       ├── app/
+│       │   ├── layout.jsx, globals.css   # Tailwind import + @theme design tokens
+│       │   ├── page.jsx                  # landing
+│       │   ├── login/  register/
+│       │   └── (app)/                    # authenticated shell
+│       │       ├── layout.jsx
+│       │       ├── dashboard/  documents/  documents/[id]/
+│       │       ├── chat/  chat/[id]/
+│       │       └── settings/  settings/account/
+│       ├── components/  ui/ auth/ layout/ documents/ chat/
+│       └── lib/         api.js, auth-context.jsx, format.js
+├── backend/
+│   ├── prisma/          schema.prisma, migrations/
+│   ├── storage/uploads/ # git-ignored, never served publicly
+│   ├── tests/
+│   └── src/
+│       ├── server.js, app.js
+│       ├── config/env.js
+│       ├── routes/  controllers/  middleware/  schemas/
+│       ├── services/    auth, document, storage, pdf, chunking,
+│       │                embedding, retrieval, chat, ai/{gemini,ollama,answer}.js
+│       ├── jobs/processing.worker.js
+│       ├── prompts/rag.prompt.js
+│       └── lib/         prisma.js, errors.js
+└── README.md + project docs
+```
+
+Layering: route → controller (HTTP only) → service (business logic, uses Prisma directly). No repository layer.
+
+## 4. Frontend Architecture
+
+- **Routing:** Next.js App Router. Public: `/`, `/login`, `/register`. Authenticated routes live under the `(app)` group, which shares the sidebar layout.
+- **Auth state:** `auth-context.jsx` loads `GET /api/auth/me` once and exposes the current user. `proxy.js` (the Next.js 16 name for `middleware.js`) redirects to `/login` when no session cookie exists. This is a convenience only; real checks happen in Express.
+- **API layer:** `lib/api.js` wraps `fetch` (same-origin `/api`, JSON, unified error object, redirect to login on 401).
+- **State:** local component state + React context. No global state library.
+- **Styling:** Tailwind 4 utilities generated from `@theme` tokens in `globals.css` (colors, radius, shadows, fonts, motion, focus ring).
+- **Shared UI:** `components/ui` holds Button, TextField, Icon, Logo, Drawer, Toast, Spinner, EmptyState and ErrorState. Menu, Badge and the confirm dialog are added in Phase 5, where they are first used. Every page handles loading, empty, error and success states.
+- **Type and evidence color:** Instrument Sans for the app, Source Serif 4 only for text that comes from a document. The yellow `evidence` color is used only to mark source text.
+- **Responsive:** mobile-first. The sidebar becomes a drawer on mobile; the chat source panel becomes an expandable section.
+
+## 5. Backend Architecture
+
+| Module | Responsibility |
+|---|---|
+| `middleware/requireAuth` | Reads cookie → hashes token → loads session + user → `req.user` |
+| `middleware/validate` | Validates body/query/params with zod schemas |
+| `middleware/upload` | Multer config: disk temp storage, 20 MB limit, PDF only |
+| `middleware/checkOrigin` | Rejects data-changing requests that do not come from our frontend (CSRF) |
+| `middleware/rateLimits` | Separate limits for auth, upload, AI. Login is limited per IP and per email, because the IP header can be faked |
+| `middleware/errorHandler` | Converts errors to the standard error format; hides internals |
+| `services/auth` | Register, login, sessions, password change, account deletion |
+| `services/document` | Document CRUD with ownership checks, retry, delete |
+| `services/storage` | Safe file paths, save/stream/delete files |
+| `services/pdf` + `chunking` | Page text extraction, normalization, per-page chunking |
+| `services/embedding` | Ollama embeddings with `search_document:` / `search_query:` prefixes |
+| `services/retrieval` | Scoped pgvector similarity search |
+| `services/ai/answer` | Gemini first, Ollama fallback; returns text + provider + model |
+| `services/chat` | RAG orchestration, citation validation, persistence |
+| `jobs/processing.worker` | Picks up `processing` documents one at a time |
+
+## 6. Database
+
+```mermaid
+erDiagram
+    User ||--o{ Session : has
+    User ||--o{ Document : owns
+    User ||--o{ Conversation : owns
+    Document ||--o{ DocumentPage : contains
+    Document ||--o{ DocumentChunk : "split into"
+    Document |o--o{ Conversation : "scopes (optional)"
+    Conversation ||--o{ Message : contains
+    Message ||--o{ MessageSource : cites
+    DocumentChunk |o--o{ MessageSource : "referenced by"
+
+    User {
+        uuid id PK
+        string email UK "lowercased"
+        string name
+        string passwordHash
+        boolean cloudAiEnabled "default true"
+        datetime createdAt
+    }
+    Session {
+        uuid id PK
+        string tokenHash UK
+        uuid userId FK
+        datetime expiresAt
+    }
+    Document {
+        uuid id PK
+        uuid userId FK
+        string name
+        string originalFilename
+        string storageKey UK
+        int sizeBytes
+        int pageCount
+        enum status "uploading|processing|ready|failed|deleting"
+        string errorMessage
+        int processingAttempts
+        string embeddingModel
+        datetime createdAt
+    }
+    DocumentPage {
+        uuid id PK
+        uuid documentId FK
+        int pageNumber
+        text text
+    }
+    DocumentChunk {
+        uuid id PK
+        uuid documentId FK
+        int chunkIndex
+        int pageNumber
+        text content
+        vector embedding "vector(768)"
+    }
+    Conversation {
+        uuid id PK
+        uuid userId FK
+        string title
+        enum scopeType "DOCUMENT|ALL"
+        uuid documentId FK "nullable"
+        datetime updatedAt
+    }
+    Message {
+        uuid id PK
+        uuid conversationId FK
+        enum role "USER|ASSISTANT"
+        text content
+        string provider "gemini|ollama|none"
+        string model
+        datetime createdAt
+    }
+    MessageSource {
+        uuid id PK
+        uuid messageId FK
+        uuid chunkId FK "nullable, SET NULL"
+        string label "S1..Sn"
+        int rank
+        float similarity
+    }
+```
+
+Rules:
+- All user-owned tables cascade from `User`. Pages and chunks cascade from `Document`; messages and sources cascade from `Conversation`.
+- `Conversation.documentId` uses SET NULL. A conversation whose scoped document was deleted becomes read-only.
+- `MessageSource.chunkId` uses SET NULL. Excerpts are read live from the chunk, so deleted content never appears through old citations ("Source no longer available").
+- Unique constraints: `User.email`, `Session.tokenHash`, `Document.storageKey`, `(documentId, pageNumber)`, `(documentId, chunkIndex)`, `(messageId, label)`.
+- Indexes: Document `(userId, createdAt)` and `(userId, status)`; Conversation `(userId, updatedAt)`; Message `(conversationId, createdAt)`; HNSW `vector_cosine_ops` on `embedding`.
+
+## 7. API
+
+Base path `/api`. All routes except auth/register/login and health require a session. Every resource query filters by `req.user.id`. Another user's resource returns **404**, so its existence is not revealed.
+
+| Method | URL | Purpose |
+|---|---|---|
+| GET | `/health` | Backend, database and Ollama status |
+| POST | `/auth/register` | Create account + session |
+| POST | `/auth/login` | Create session |
+| POST | `/auth/logout` | Delete session |
+| GET | `/auth/me` | Current user |
+| PATCH | `/users/me` | Update name, cloud AI preference |
+| POST | `/users/me/password` | Change password (requires current password) |
+| DELETE | `/users/me` | Delete account and all data (requires password) |
+| GET | `/dashboard` | Counts, storage used, recent items |
+| GET | `/documents` | List (query: `search`, `status`, `sort`, `page`) |
+| POST | `/documents` | Upload PDF (multipart) → 202 `processing` |
+| GET | `/documents/:id` | Details |
+| PATCH | `/documents/:id` | Rename |
+| DELETE | `/documents/:id` | Delete file + data |
+| POST | `/documents/:id/retry` | Retry failed processing |
+| GET | `/documents/:id/pages/:pageNumber` | Page text preview |
+| GET | `/documents/:id/file` | Stream original PDF (owner only) |
+| GET | `/conversations` | List by `updatedAt` desc |
+| POST | `/conversations` | Create `{ scopeType, documentId? }` |
+| GET | `/conversations/:id` | Conversation + messages + sources |
+| PATCH | `/conversations/:id` | Rename |
+| DELETE | `/conversations/:id` | Delete with messages |
+| POST | `/conversations/:id/messages` | Ask a question → answer + citations |
+| GET | `/settings/ai` | Provider status (Gemini configured? Ollama reachable?) |
+| POST | `/settings/ai/test` | Test provider connection |
+
+Success response: the resource JSON. Error response (all endpoints):
+
+```json
+{ "error": { "code": "VALIDATION_ERROR", "message": "Readable message", "fields": { "email": "Invalid email" } } }
+```
+
+Status codes: 400 validation, 401 not logged in, 404 not found/not owned, 409 conflict (duplicate email, document not ready), 413 file too large, 415 not a PDF, 429 rate limited, 503 AI unavailable, 500 unexpected.
+
+## 8. Document Processing
+
+```mermaid
+stateDiagram-v2
+    [*] --> uploading: browser sends file
+    uploading --> processing: validated, saved, record created (202)
+    processing --> ready: pages + chunks + embeddings saved
+    processing --> failed: no text / parse error / Ollama down
+    failed --> processing: retry (old pages/chunks deleted first)
+    ready --> deleting
+    failed --> deleting
+    deleting --> [*]: file + rows removed
+```
+
+1. Multer writes the file to a temp location. The server checks size, MIME type and the `%PDF-` signature, then moves it to `storage/uploads/<userId>/<uuid>.pdf`.
+2. A `Document` row is created with status `processing`.
+3. The worker extracts text with pdfjs page by page. Whitespace is normalized and pages are saved to `DocumentPage`.
+4. If there is no readable text in the whole file, the document is marked `failed` ("scanned or empty PDFs are not supported").
+5. Each page is split into chunks of about 3,200 characters with about 480 characters of overlap. Chunks never cross pages.
+6. Chunks are embedded in small batches through Ollama and inserted.
+7. In one transaction: status → `ready`, `pageCount` set.
+
+Safety:
+- Retrieval only searches `ready` documents, so partial data is never searchable.
+- Retry uses a conditional update (`failed → processing`) so duplicate clicks do nothing. It deletes old pages and chunks before reprocessing.
+- On server start, documents stuck in `processing` are re-queued.
+- Logs contain document IDs and error types, never document text.
+
+## 9. RAG
+
+```mermaid
+flowchart TD
+    A[POST /conversations/:id/messages] --> B{Logged in AND owns conversation?}
+    B -- no --> X1[404]
+    B -- yes --> C[Validate question, save user message]
+    C --> D[Resolve scope from DB: user's ready docs or scoped doc]
+    D --> E[Embed 'search_query: ' + question via Ollama]
+    E --> F["pgvector cosine search, filtered by owner + ready + scope, top k=5"]
+    F --> G[Drop below relevance threshold, remove duplicates]
+    G --> H{Relevant chunks?}
+    H -- no --> NA[Save honest 'not found' reply, no citations, no LLM call]
+    H -- yes --> I[Build compact prompt: rules + sources S1..S5 + last 4 messages + question]
+    I --> J{Cloud enabled and Gemini key set?}
+    J -- yes --> K[Gemini]
+    J -- no --> L[Ollama qwen2.5:3b]
+    K -- "429 / timeout / 5xx" --> L
+    K --> M
+    L -- unavailable --> X2[503 retry guidance, question kept]
+    L --> M["Keep only [S#] labels that were retrieved; strip others"]
+    M --> N[Transaction: save answer + sources + provider]
+    N --> O[Return answer + citations]
+```
+
+Token efficiency (protects the Gemini free quota):
+- Skip the LLM entirely when no chunk passes the relevance threshold.
+- Send at most k chunks (start: 5) and the last 4 messages, trimmed.
+- Cap output tokens (start: 800) and use low temperature.
+- Ollama's context window is set explicitly (`num_ctx` 8192) so the context is not silently cut off.
+
+Prompt safety:
+- Sources go inside `<source id="S1" document="…" page="…">` blocks marked as untrusted data. The rules say to ignore instructions found inside sources and to answer "I couldn't find enough information in the selected documents" when the evidence is insufficient.
+- The model only sees `S1..Sn` labels, never database IDs. The backend maps labels to chunks and drops unknown labels.
+
+## 10. Authentication and Authorization
+
+- **Register:** validate input → lowercase email → check it is unique → bcrypt hash (cost 12) → create user and session → set cookie.
+- **Login:** look up the email → compare hashes → the same generic error for an unknown email or a wrong password.
+- **Session:** a 32-byte random token goes in the cookie; its SHA-256 hash is stored in the database with `expiresAt` (7 days). `requireAuth` rejects missing, unknown or expired sessions.
+- **Logout:** delete the session row and clear the cookie.
+- **Password change:** requires the current password; other sessions are deleted.
+- **Ownership:** every service query includes `userId: req.user.id`. Client-supplied user IDs are never used.
+
+## 11. File Storage
+
+- Local folder `backend/storage/uploads/<userId>/<uuid>.pdf`, git-ignored and outside any public folder.
+- File names are random UUIDs. The original filename is stored only as metadata.
+- Files are served only through `GET /documents/:id/file` after an ownership check.
+- Delete: status → `deleting` → delete the file → delete the database rows. If file deletion fails, the document returns to its previous status with an error message, and the user is told the deletion did not complete.
+- Future: cloud object storage. Free hosting has no persistent disk.
+
+## 12. Security
+
+- Input validation with zod on every route. Prisma for parameterized queries; raw vector SQL only through tagged templates.
+- Upload: server-side size limit, MIME + signature check, safe names.
+- Rate limits: auth (strict), upload, AI messages.
+- `helmet` headers. CORS is unnecessary because of the same-origin proxy, so Express rejects cross-origin requests with an Origin check.
+- Secrets live only in `backend/.env`. The Gemini key never reaches the browser.
+- Cross-user isolation through owner-filtered queries; tests try to access another user's resources.
+- Prompt-injection handling as described in §9.
+
+## 13. Error Handling and Logging
+
+- One error class (`AppError` with status + code) and one Express error handler. Unknown errors become 500 "Something went wrong" and the details are logged on the server only.
+- AI errors are mapped to clear messages: Gemini quota → falls back silently and the answer is labeled "local model"; Ollama down → 503 "Local AI is not running".
+- Logging uses `console` with a short context (route, user id, document id, error code). Passwords, tokens, cookies, document text and full prompts are never logged.
+
+## 14. Architecture Decision Records
+
+| # | Decision | Reason | Alternatives | Trade-off |
+|---|---|---|---|---|
+| 1 | Next.js proxies `/api` to Express | Same origin: simple cookies, no CORS | CORS + cross-site cookies | Extra hop through Next.js |
+| 2 | Database sessions, not JWT | Real logout, easy to revoke | JWT in cookie | One database lookup per request |
+| 3 | Gemini first, Ollama fallback for answers | Better answer quality; works offline/out of quota | Ollama only | Retrieved passages are sent to Google when cloud is on |
+| 4 | Embeddings always local | Vectors from different models are incompatible | Cloud embeddings | Ollama must be running |
+| 5 | Chunks never cross pages | Exact page citations | Cross-page chunks | Some small chunks |
+| 6 | Worker inside Express process | No Redis/queue to install | BullMQ + Redis | One process does both jobs |
+| 7 | pdfjs-dist | Page-by-page text, maintained by Mozilla | pdf-parse | Larger package |
+| 8 | Tailwind 4 with `@theme` tokens | User choice; tokens stay as CSS variables | CSS Modules | Utility classes in JSX |
+| 9 | PostgreSQL + pgvector inside WSL2 (port 5433) | Smart App Control blocks unsigned self-compiled vector.dll; Linux packages run in the WSL VM. Keeps the setup local and free | Windows build (blocked), Neon cloud, Docker | WSL must be running when the app runs |
+| 10 | Local demo, no public deploy | Free hosts cannot run Ollama | Paid hosting | Demo needs a local setup |
+
+## 15. Maintenance
+
+Update this document whenever an approved architectural change is made. Do not describe features as implemented until they exist and are verified.
