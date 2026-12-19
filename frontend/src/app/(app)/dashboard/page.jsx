@@ -1,19 +1,14 @@
 import { DashboardHeader } from "@/components/dashboard/DashboardHeader";
-import { EmptyState } from "@/components/ui/EmptyState";
+import { RecentDocuments } from "@/components/dashboard/RecentDocuments";
 
 export const metadata = { title: "Dashboard" };
 
-// Nobody can have documents yet, so the empty state is always correct for now.
-// Phase 9 adds the real numbers and the lists of recent documents and chats.
+// Phase 9 adds the numbers and the recent chats.
 export default function DashboardPage() {
   return (
     <>
       <DashboardHeader />
-      <EmptyState
-        icon="file"
-        title="Add your first document"
-        text="Upload a PDF with readable text, such as lecture notes, a manual or a report. When it is ready, ask a question and open the page behind the answer."
-      />
+      <RecentDocuments />
     </>
   );
 }

@@ -35,7 +35,9 @@ export function SidebarContent({ onNavigate }) {
       <nav aria-label="Main" className="flex-1 overflow-y-auto px-3 py-2">
         <ul className="space-y-1">
           {links.map((link) => {
-            const isCurrent = pathname === link.href;
+            // /documents/123 also belongs to "Documents"
+            const isCurrent =
+              pathname === link.href || (link.href === "/documents" && pathname.startsWith("/documents/"));
             return (
               <li key={link.href}>
                 <Link

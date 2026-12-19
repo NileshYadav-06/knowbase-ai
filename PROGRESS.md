@@ -4,9 +4,9 @@
 
 **Overall Status:** In Progress
 
-**Current Phase:** Phase 5 — PDF Upload and Document Management (not started)
+**Current Phase:** Phase 7 — Semantic Search, RAG and Chat API (not started)
 
-**Current Task:** Phase 4 finished; waiting for approval to start Phase 5.
+**Current Task:** Phase 6 finished; waiting for approval to start Phase 7 (needs a free Gemini API key).
 
 **Last Updated:** 2026-12-19
 
@@ -19,8 +19,8 @@
 | 2 | Database Foundation | Completed |
 | 3 | Authentication | Completed |
 | 4 | App Shell and Landing Page | Completed |
-| 5 | PDF Upload and Management | Not Started |
-| 6 | PDF Processing and Embeddings | Not Started |
+| 5 | PDF Upload and Management | Completed |
+| 6 | PDF Processing and Embeddings | Completed |
 | 7 | Semantic Search, RAG and Chat API | Not Started |
 | 8 | AI Chat Workspace | Not Started |
 | 9 | Dashboard Data, Settings and Account | Not Started |
@@ -36,7 +36,7 @@ Status options:
 ## 3. Current Work
 
 ### Current Objective
-Build PDF upload and the document library (Phase 5).
+Find the right chunks for a question and write answers with sources (Phase 7).
 
 ### Completed Tasks
 - [x] PRD reviewed.
@@ -63,6 +63,8 @@ Build PDF upload and the document library (Phase 5).
 | Phase 2 database (8 tables, first migration, vector index, Prisma client, database status in health check) | 2026-12-19 | 9 automated tests pass (`npm test` in `backend/`) |
 | Phase 3 authentication (register, login, logout, sessions, login and register pages, route protection) | 2026-12-19 | 18 automated tests pass; full flow checked in the browser on desktop and mobile. Change password and delete account come in Phase 9 |
 | Phase 4 app shell and landing page (landing page with working source example, privacy page, sidebar, mobile menu, shared components) | 2026-12-19 | Checked in the browser at 375, 768 and 1280 px, with the keyboard, and with the backend stopped. Documents and chat pages are empty until Phases 5 and 8 |
+| Phase 5 documents (upload by choosing or dropping, private storage, library with search, filter, sort and pages, details page, open, rename, delete) | 2026-12-19 | 29 automated tests pass; checked in the browser. Documents stay "Processing" until Phase 6. "Start chat" for one document comes with the chat (Phases 7 and 8) |
+| Phase 6 processing (page text, chunks, local embeddings, background worker, retry, live status, page preview) | 2026-12-19 | 40 automated tests pass on a separate test database. A 1,000-page PDF took 52 s in the background |
 
 Only list features that are implemented and verified.
 
@@ -75,6 +77,8 @@ Only list features that are implemented and verified.
 | B3 | WSL stops Ubuntu (and PostgreSQL) when idle | Medium | Resolved 2026-12-19 | Run `npm run db:start` in `backend/` after each Windows start; `npm run db:stop` stops it |
 | B4 | `npm audit` reports 3 high warnings (one `effect` ReDoS inside the Prisma 7.10.1 command line tool) | Low | Monitoring | App code does not use it for requests; the offered fix is a downgrade to Prisma 6. Update when Prisma releases a fix |
 | B5 | Footer has no Contact link until `NEXT_PUBLIC_CONTACT_EMAIL` is set in `frontend/.env.local` | Low | Open | The user decides which address may be public (PRD 7.1 asks for a contact link) |
+| B6 | Text in Hindi and similar scripts loses some letters when it is read from a PDF | Medium | Known limitation | Comes from how PDFs store these scripts. The embedding model is also made for English |
+| B7 | Very dense text (long number tables, Chinese) can be longer than the 2,048 tokens the embedding model reads, so the end of such a chunk is not searchable | Low | Known limitation | A smaller `CHUNK_SIZE` helps. Normal English chunks use about 630 tokens |
 
 Severity:
 - Critical
@@ -105,6 +109,10 @@ Severity:
 | 2026-12-19 | Login limited per email (10 failed attempts in 15 minutes) as well as per IP | Next.js passes on an IP header that visitors can fake. Trade-off: someone can lock an account for 15 minutes on purpose |
 | 2026-12-19 | Muted text color changed from #737A72 to #666D65 | The old color had 4.23:1 contrast; small text needs 4.5:1 |
 | 2026-12-19 | Fonts: Instrument Sans (app) and Source Serif 4 (document text), replacing Inter | Document text is easy to tell apart from the app and from AI text |
+| 2026-12-19 | Next.js request limit raised to 25 MB (`proxyClientMaxBodySize`) | The default of 10 MB would break larger PDFs. Express still enforces 20 MB |
+| 2026-12-19 | Document names sorted with the `und-x-icu` collation (second migration) | Otherwise "Zebra" would come before "apple" |
+| 2026-12-19 | Tests use their own database (`<name>_test`), created automatically, and run one file at a time | The background worker and the tests would otherwise take each other's documents; real data is never touched |
+| 2026-12-19 | The worker pauses after every PDF page | Without it a 1,000-page PDF froze all requests for 1.3 s (now 0.1 s) |
 
 Record significant approved changes to the technology stack or architecture.
 
@@ -113,10 +121,10 @@ Record significant approved changes to the technology stack or architecture.
 | Area | Status | Notes |
 |---|---|---|
 | Frontend | Partially Tested | Login flow, landing page, sidebar, mobile menu, keyboard focus, server-down messages; no sideways scroll at 375 px. No automated frontend tests |
-| Backend | Partially Tested | health 200 and 503 (database off), unknown route 404, bad JSON 400, helmet headers present |
+| Backend | Partially Tested | Health, errors, security headers, uploads (wrong, fake, empty, oversized, unsafe names), ownership of every document route, failed deletion |
 | Database | Tested | Unique rules, cascades, SET NULL on citations, wrong vector size, owner-filtered vector search |
 | Authentication | Tested | Duplicate and simultaneous sign-ups, wrong login, logout, expired and fake sessions, other-website requests, 10-attempt lock |
-| PDF Processing | Not Tested | — |
+| PDF Processing | Tested | Page numbers, empty pages, scanned, damaged and protected PDFs, Ollama failing halfway, missing model, retry without duplicates, interrupted work, deletion during processing |
 | RAG Pipeline | Not Tested | — |
 | Security | Not Tested | — |
 
@@ -129,7 +137,7 @@ Currently:
 
 ## 9. Next Actions
 
-1. Start Phase 5: PDF upload, safe storage, document library, rename and delete.
+1. Start Phase 7: vector search, prompt, Gemini with Ollama fallback, citation checks, chat API.
 
 ## 10. Update Rules for Claude
 

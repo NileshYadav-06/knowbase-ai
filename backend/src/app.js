@@ -4,6 +4,7 @@ import helmet from 'helmet';
 import { checkOrigin } from './middleware/checkOrigin.js';
 import { notFound, errorHandler } from './middleware/errorHandler.js';
 import authRoutes from './routes/auth.routes.js';
+import documentRoutes from './routes/document.routes.js';
 import healthRoutes from './routes/health.routes.js';
 
 // Builds the Express app without starting it.
@@ -40,6 +41,7 @@ export function createApp() {
   // All API routes live under /api
   app.use('/api/health', healthRoutes);
   app.use('/api/auth', authRoutes);
+  app.use('/api/documents', documentRoutes);
 
   // These two must stay last: unknown routes, then the error handler.
   app.use(notFound);

@@ -58,7 +58,7 @@ knowbase-ai/
 │       ├── server.js, app.js
 │       ├── config/env.js
 │       ├── routes/  controllers/  middleware/  schemas/
-│       ├── services/    auth, document, storage, pdf, chunking,
+│       ├── services/    auth, document, storage, processing, pdf, chunking,
 │       │                embedding, retrieval, chat, ai/{gemini,ollama,answer}.js
 │       ├── jobs/processing.worker.js
 │       ├── prompts/rag.prompt.js
@@ -75,7 +75,7 @@ Layering: route → controller (HTTP only) → service (business logic, uses Pri
 - **API layer:** `lib/api.js` wraps `fetch` (same-origin `/api`, JSON, unified error object, redirect to login on 401).
 - **State:** local component state + React context. No global state library.
 - **Styling:** Tailwind 4 utilities generated from `@theme` tokens in `globals.css` (colors, radius, shadows, fonts, motion, focus ring).
-- **Shared UI:** `components/ui` holds Button, TextField, Icon, Logo, Drawer, Toast, Spinner, EmptyState and ErrorState. Menu, Badge and the confirm dialog are added in Phase 5, where they are first used. Every page handles loading, empty, error and success states.
+- **Shared UI:** `components/ui` holds Button, TextField, Icon, Logo, Drawer, Toast, Spinner, EmptyState and ErrorState. Dialog and Menu were added in Phase 5. Every page handles loading, empty, error and success states.
 - **Type and evidence color:** Instrument Sans for the app, Source Serif 4 only for text that comes from a document. The yellow `evidence` color is used only to mark source text.
 - **Responsive:** mobile-first. The sidebar becomes a drawer on mobile; the chat source panel becomes an expandable section.
 
@@ -85,7 +85,7 @@ Layering: route → controller (HTTP only) → service (business logic, uses Pri
 |---|---|
 | `middleware/requireAuth` | Reads cookie → hashes token → loads session + user → `req.user` |
 | `middleware/validate` | Validates body/query/params with zod schemas |
-| `middleware/upload` | Multer config: disk temp storage, 20 MB limit, PDF only |
+| `middleware/upload` | Multer: writes to `storage/temp`, 20 MB limit, first check of name and type. `services/storage` then checks the `%PDF-` signature and moves the file |
 | `middleware/checkOrigin` | Rejects data-changing requests that do not come from our frontend (CSRF) |
 | `middleware/rateLimits` | Separate limits for auth, upload, AI. Login is limited per IP and per email, because the IP header can be faked |
 | `middleware/errorHandler` | Converts errors to the standard error format; hides internals |
@@ -247,14 +247,14 @@ stateDiagram-v2
 2. A `Document` row is created with status `processing`.
 3. The worker extracts text with pdfjs page by page. Whitespace is normalized and pages are saved to `DocumentPage`.
 4. If there is no readable text in the whole file, the document is marked `failed` ("scanned or empty PDFs are not supported").
-5. Each page is split into chunks of about 3,200 characters with about 480 characters of overlap. Chunks never cross pages.
-6. Chunks are embedded in small batches through Ollama and inserted.
+5. Each page is split into chunks of about 3,200 characters with about 480 characters of overlap, preferably after a paragraph or sentence. Chunks never cross pages.
+6. Chunks are embedded through Ollama in batches of 16 and inserted batch by batch.
 7. In one transaction: status → `ready`, `pageCount` set.
 
 Safety:
 - Retrieval only searches `ready` documents, so partial data is never searchable.
 - Retry uses a conditional update (`failed → processing`) so duplicate clicks do nothing. It deletes old pages and chunks before reprocessing.
-- On server start, documents stuck in `processing` are re-queued.
+- The `processing` status in the database is the queue. After a restart the worker finds unfinished documents there and starts them again, at most 3 times.
 - Logs contain document IDs and error types, never document text.
 
 ## 9. RAG

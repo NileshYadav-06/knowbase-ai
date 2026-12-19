@@ -114,7 +114,7 @@ Tasks:
 - T6.3 Ollama embedding service (`search_document:` prefix, batches).
 - T6.4 Worker: queue pickup, transactions, failure reasons, restart recovery.
 - T6.5 Retry endpoint (conditional update, wipe old data); status polling in the UI.
-- T6.6 Document details page with page-text preview.
+- T6.6 Add the page-text preview to the document details page (the page itself exists since Phase 5).
 - T6.7 Tests: page numbers are correct, empty/scanned PDF fails, retry creates no duplicate chunks.
 
 Completion criteria:
@@ -126,6 +126,7 @@ Tasks:
 - T7.1 Retrieval service (owner + ready + scope filters, threshold, deduplication).
 - T7.2 RAG prompt builder (compact, injection-resistant, `[S#]` labels).
 - T7.3 Answer service: Gemini via `fetch`, Ollama fallback, timeouts, output token cap.
+  Note: Next.js stops forwarded requests after 30 seconds by default, but the first local answer can take longer. Raise `experimental.proxyTimeout` in `next.config.mjs`.
 - T7.4 Citation validation and persistence; not-found path with no LLM call.
 - T7.5 Conversation and message endpoints; automatic title; AI rate limit.
 - T7.6 Tests: cross-user retrieval blocked, fabricated citation labels stripped, quota error falls back to Ollama.

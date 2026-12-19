@@ -8,6 +8,9 @@ const nextConfig = {
   agentRules: false,
   experimental: {
     agentUpgrade: false,
+    // Next.js normally cuts requests at 10 MB, which would break bigger PDFs.
+    // A bit more than the 20 MB upload limit; Express checks the real limit.
+    proxyClientMaxBodySize: "25mb",
   },
 
   // The small "N" badge only exists during development.

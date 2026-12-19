@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "node --watch --env-file-if-exists=.env src/server.js",
     "start": "node --env-file-if-exists=.env src/server.js",
-    "test": "node --env-file-if-exists=.env --test",
+    "pretest": "node --env-file-if-exists=.env tests/setup/prepareTestDatabase.js",
+    "test": "node --env-file-if-exists=.env --import ./tests/setup/useTestDatabase.js --test --test-concurrency=1",
     "db:start": "powershell -NoProfile -Command \"Start-Process wsl.exe -ArgumentList '-d Ubuntu-24.04 --exec sleep infinity' -WindowStyle Hidden\"",
     "db:stop": "wsl --terminate Ubuntu-24.04",
     "db:migrate": "prisma migrate dev"
@@ -22,6 +23,8 @@
     "express": "^5.3.0",
     "express-rate-limit": "8.7.6",
     "helmet": "^9.0.0",
+    "multer": "2.5.0",
+    "pdfjs-dist": "6.5.438",
     "pg": "8.23.1",
     "zod": "4.6.7"
   },

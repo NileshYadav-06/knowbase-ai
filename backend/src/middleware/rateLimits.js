@@ -3,6 +3,7 @@ import { AppError } from '../lib/errors.js';
 
 const FIFTEEN_MINUTES = 15 * 60 * 1000;
 
+// Used when a limit below is reached
 function tooManyAttempts(req, res, next) {
   next(new AppError(429, 'TOO_MANY_ATTEMPTS', 'Too many attempts. Please wait a few minutes and try again.'));
 }
@@ -25,6 +26,17 @@ export const loginLimiter = rateLimit({
   // Successful logins don't count, only failed ones
   skipSuccessfulRequests: true,
   keyGenerator: (req) => req.body.email,
+  standardHeaders: 'draft-8',
+  legacyHeaders: false,
+  handler: tooManyAttempts,
+});
+
+// Limits how many files one user can upload.
+// Must run after requireAuth, because it counts per user.
+export const uploadLimiter = rateLimit({
+  windowMs: FIFTEEN_MINUTES,
+  limit: 60,
+  keyGenerator: (req) => req.user.id,
   standardHeaders: 'draft-8',
   legacyHeaders: false,
   handler: tooManyAttempts,

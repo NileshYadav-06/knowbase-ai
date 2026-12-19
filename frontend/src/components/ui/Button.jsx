@@ -3,6 +3,7 @@ import Link from "next/link";
 const styles = {
   primary: "bg-primary text-white hover:bg-primary-hover",
   secondary: "border border-border bg-surface text-foreground hover:bg-primary-soft",
+  danger: "bg-danger text-white hover:bg-danger/90",
 };
 
 // Give it an href and it becomes a link that looks like a button.

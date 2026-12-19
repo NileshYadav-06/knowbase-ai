@@ -1,6 +1,6 @@
 // Checks the rules that the database itself enforces: unique values,
 // what gets deleted together, and the vector search.
-// It uses the real database, but only touches users it created itself.
+// It uses the separate test database and only touches users it created itself.
 import { after, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';

@@ -1,23 +1,11 @@
 "use client";
 
-import { useEffect, useRef } from "react";
 import { Icon } from "@/components/ui/Icon";
+import { useDialog } from "@/components/ui/useDialog";
 
 // A panel that slides over the page from the left, used for mobile menus.
-// The browser's own <dialog> element does the hard parts for us: it keeps
-// keyboard focus inside, closes with Escape and blocks the page behind it.
 export function Drawer({ open, onClose, label, children }) {
-  const dialogRef = useRef(null);
-
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (open && !dialog.open) {
-      dialog.showModal();
-    }
-    if (!open && dialog.open) {
-      dialog.close();
-    }
-  }, [open]);
+  const dialogRef = useDialog(open);
 
   function handleClick(event) {
     // A click on the dialog itself, not on its content, means

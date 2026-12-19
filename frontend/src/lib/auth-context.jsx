@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
-import { api } from "@/lib/api";
+import { api, SESSION_EXPIRED_EVENT } from "@/lib/api";
 
 // Shares "who is logged in" with every component,
 // so we don't have to pass the user down through props.
@@ -31,6 +31,16 @@ export function AuthProvider({ children }) {
   useEffect(() => {
     loadUser();
   }, [loadUser]);
+
+  // Any request can find out that the session has ended. Forgetting the user
+  // here makes the private pages go to the login page.
+  useEffect(() => {
+    function handleExpired() {
+      setUser(null);
+    }
+    window.addEventListener(SESSION_EXPIRED_EVENT, handleExpired);
+    return () => window.removeEventListener(SESSION_EXPIRED_EVENT, handleExpired);
+  }, []);
 
   async function login(values) {
     const data = await api.post("/auth/login", values);
