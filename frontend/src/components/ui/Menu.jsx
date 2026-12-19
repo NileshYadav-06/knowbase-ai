@@ -47,7 +47,7 @@ export function Menu({ label, items }) {
       </button>
 
       {isOpen && (
-        <ul className="absolute top-full right-0 z-10 min-w-40 rounded-md border border-border bg-surface p-1.5 shadow-popover">
+        <ul className="animate-arrive absolute top-full right-0 z-10 min-w-40 [--from:0_-8px] rounded-md border border-border bg-surface p-1.5 shadow-popover">
           {items.map((item) => (
             <li key={item.label}>
               {item.href ? (

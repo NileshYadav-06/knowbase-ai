@@ -77,6 +77,7 @@ Layering: route → controller (HTTP only) → service (business logic, uses Pri
 - **State:** local component state + React context. No global state library.
 - **Styling:** Tailwind 4 utilities generated from `@theme` tokens in `globals.css` (colors, radius, shadows, fonts, motion, focus ring).
 - **Theme:** every color token has a light and a dark value (`light-dark()` in CSS), so pages need no extra dark classes. Without a choice the browser follows the device. A choice is stored in `localStorage` and set as `data-theme` on `<html>` by a small script before the first paint, so there is no white flash (`lib/theme.js`, `layout.jsx`).
+- **Movement:** windows and side menus are native `<dialog>` elements that CSS opens and closes smoothly (`@starting-style` in `globals.css`). Only the landing page uses the Motion library. All movement is off for people who turned animations off on their device.
 - **Shared UI:** `components/ui` holds Button, TextField, Icon, Logo, Drawer, Toast, Spinner, EmptyState and ErrorState. Dialog and Menu were added in Phase 5. Every page handles loading, empty, error and success states.
 - **Type and evidence color:** Instrument Sans for the app, Source Serif 4 only for text that comes from a document. The yellow `evidence` color is used only to mark source text.
 - **Responsive:** mobile-first. The sidebar becomes a drawer on mobile; the chat source panel becomes an expandable section.

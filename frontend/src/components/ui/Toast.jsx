@@ -32,7 +32,7 @@ export function ToastProvider({ children }) {
       <div aria-live="polite" className="pointer-events-none fixed inset-x-4 bottom-4 z-50 flex justify-center">
         {toast && (
           <div
-            className={`pointer-events-auto flex items-center gap-2 rounded-sm py-1 pr-1 pl-4 text-sm text-on-solid shadow-popover ${
+            className={`pointer-events-auto flex animate-arrive [--from:0_16px] items-center gap-2 rounded-sm py-1 pr-1 pl-4 text-sm text-on-solid shadow-popover ${
               toast.type === "error" ? "bg-danger" : "bg-foreground"
             }`}
           >

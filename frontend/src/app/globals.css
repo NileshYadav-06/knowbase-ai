@@ -78,6 +78,8 @@
 
   /* Animations */
   --animate-highlight: highlight 700ms ease-out both;
+  --animate-fade: fade 250ms ease-out backwards;
+  --animate-arrive: arrive 250ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
   --animate-rise: rise 800ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
@@ -95,6 +97,16 @@ body {
   select:not(:disabled),
   summary {
     cursor: pointer;
+  }
+
+  /* Colors change softly when you point at something */
+  button,
+  a,
+  summary {
+    transition:
+      color 150ms,
+      background-color 150ms,
+      border-color 150ms;
   }
 }
 
@@ -131,6 +143,65 @@ body {
   }
   to {
     background-size: 100% 100%;
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* For small things that appear: menus, messages, answers.
+   --from says where they come from. */
+@keyframes arrive {
+  from {
+    opacity: 0;
+    translate: var(--from, 0 8px);
+  }
+}
+
+/* Windows and side menus (<dialog>) open and close smoothly.
+   --away is the place they come from and go back to. */
+@layer base {
+  dialog {
+    --away: 0 16px;
+    opacity: 0;
+    translate: var(--away);
+    pointer-events: none; /* a closing window must not catch clicks */
+  }
+  dialog[open] {
+    opacity: 1;
+    translate: none;
+    pointer-events: auto;
+  }
+  dialog::backdrop {
+    opacity: 0;
+  }
+  dialog[open]::backdrop {
+    opacity: 1;
+  }
+
+  /* display and overlay: stay on the screen until the movement has ended.
+     If you change the time, change it in useDialog.js too. */
+  dialog,
+  dialog::backdrop {
+    transition:
+      opacity 350ms ease-out,
+      translate 350ms cubic-bezier(0.22, 1, 0.36, 1),
+      display 350ms allow-discrete,
+      overlay 350ms allow-discrete;
+  }
+
+  /* The values a window starts with in the moment it opens */
+  @starting-style {
+    dialog[open] {
+      opacity: 0;
+      translate: var(--away);
+    }
+    dialog[open]::backdrop {
+      opacity: 0;
+    }
   }
 }
 

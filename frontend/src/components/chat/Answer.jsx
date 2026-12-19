@@ -63,7 +63,7 @@ export function Answer({ message, selectedSource, onSelectSource }) {
   }
 
   return (
-    <div>
+    <div className="animate-arrive">
       <AnswerText content={message.content} renderLabel={renderLabel} />
 
       {message.sources.length > 0 && (

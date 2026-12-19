@@ -144,7 +144,8 @@ export function ChatThread({ conversationId }) {
   const lastSavedQuestion = messages.findLast((message) => message.role === "USER");
 
   return (
-    <div className="lg:flex">
+    // overflow-x-clip: no scrollbar while the source moves in from the right
+    <div className="lg:flex lg:overflow-x-clip">
       {/* 57px is the height of the top bar on phones */}
       <div className="flex min-h-[calc(100dvh-57px)] min-w-0 flex-1 flex-col md:min-h-dvh">
         <ChatHeader
@@ -207,7 +208,7 @@ export function ChatThread({ conversationId }) {
       {isDesktop && selectedSource && (
         <aside
           aria-label="Source"
-          className="sticky top-0 flex h-dvh w-96 shrink-0 flex-col border-l border-border bg-background xl:w-md"
+          className="sticky top-0 flex h-dvh w-96 animate-arrive [--from:32px_0] shrink-0 flex-col border-l border-border bg-background xl:w-md"
         >
           <div className="flex items-center justify-between py-3 pr-3 pl-6">
             <h2 className="font-semibold">Source</h2>

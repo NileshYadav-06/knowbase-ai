@@ -1,18 +1,19 @@
 "use client";
 
 import { Icon } from "@/components/ui/Icon";
-import { useDialog } from "@/components/ui/useDialog";
+import { useDialog, useDialogContent } from "@/components/ui/useDialog";
 
 const sides = {
-  // For menus
-  left: "w-72 max-w-[85vw]",
+  // For menus. --away: comes from the left edge, see globals.css
+  left: "[--away:-100%_0] w-72 max-w-[85vw]",
   // For content that needs room to read
-  right: "ml-auto w-full max-w-lg",
+  right: "[--away:100%_0] ml-auto w-full max-w-lg",
 };
 
 // A panel over the page, at the left or right edge of the screen.
 export function Drawer({ open, onClose, label, side = "left", children }) {
   const dialogRef = useDialog(open);
+  const content = useDialogContent(open, children);
 
   // React also tells us when a window inside the drawer closes, e.g. "Log out?".
   // The drawer must stay open then.
@@ -49,7 +50,7 @@ export function Drawer({ open, onClose, label, side = "left", children }) {
             <Icon name="close" />
           </button>
         </div>
-        {children}
+        {content}
       </div>
     </dialog>
   );

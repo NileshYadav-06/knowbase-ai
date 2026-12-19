@@ -17,7 +17,7 @@ const shapes = {
 
 // Give it an href and it becomes a link that looks like a button.
 export function Button({ variant = "primary", shape = "normal", className = "", href, type = "button", ...props }) {
-  const classes = `inline-flex items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${shapes[shape]} ${styles[variant]} ${className}`;
+  const classes = `inline-flex items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-60 ${shapes[shape]} ${styles[variant]} ${className}`;
 
   if (href) {
     return <Link href={href} className={classes} {...props} />;

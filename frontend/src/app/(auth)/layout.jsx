@@ -26,7 +26,7 @@ export default function AuthLayout({ children }) {
         <ThemeToggle />
       </div>
       <Logo />
-      <div className="mt-6 w-full max-w-md rounded-lg border border-border bg-surface p-6 shadow-card sm:p-8">
+      <div className="mt-6 w-full max-w-md animate-arrive rounded-lg border border-border bg-surface p-6 shadow-card sm:p-8">
         {children}
       </div>
     </main>

@@ -74,6 +74,7 @@ None. Phase 11 is completed.
 | New landing page, and a light, dark and system theme for the whole app | 2026-12-20 | Requested after Phase 11. All pages checked in both themes for contrast, layout and switching |
 | Question before logging out, red logout button, hand pointer on everything clickable, new FAQ, call to action and footer | 2026-12-20 | Checked in both themes, with the keyboard and at 5 screen widths |
 | Scroll animations on the landing page with Motion (Framer Motion) | 2026-12-20 | Steady 60 frames per second, also with a 4 times slower processor. Respects "reduce motion", and everything is visible without JavaScript |
+| Menus, windows, messages and pages open and close smoothly | 2026-12-20 | Plain CSS (`@starting-style`), 150 to 350 ms. Measured frame by frame on phone and computer size |
 
 Only list features that are implemented and verified.
 
