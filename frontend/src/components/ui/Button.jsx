@@ -3,7 +3,10 @@ import Link from "next/link";
 const styles = {
   primary: "bg-primary text-on-solid hover:bg-primary-hover",
   secondary: "border border-border bg-surface text-foreground hover:bg-primary-soft",
-  danger: "bg-danger text-on-solid hover:bg-danger/90",
+  // These two are for the dark green panel on the landing page
+  light: "bg-on-deep text-deep hover:bg-white",
+  outline: "border border-on-deep/40 text-on-deep hover:bg-on-deep/10",
+  danger: "bg-danger-solid text-white hover:bg-danger-solid/85",
 };
 
 const shapes = {

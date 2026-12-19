@@ -61,7 +61,7 @@ More details and the reasons behind the decisions: [ARCHITECTURE.md](ARCHITECTUR
 
 ## Built with
 
-Next.js 16, React 19, Tailwind CSS 4, Node.js, Express 5, PostgreSQL 18 with pgvector, Prisma 7, Ollama
+Next.js 16, React 19, Tailwind CSS 4, Motion, Node.js, Express 5, PostgreSQL 18 with pgvector, Prisma 7, Ollama
 (`nomic-embed-text`, `qwen2.5:3b`) and Google Gemini. JavaScript everywhere, no paid services.
 
 ## Run it on your computer

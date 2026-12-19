@@ -41,7 +41,7 @@ There are no automated tests for the screens. They were checked in a browser by 
 | Gemini available, limit reached, too busy, wrong key | Pass | Auto with a stand-in. "Too busy" also happened for real |
 | Switching the AI does not change stored embeddings | Pass | Embeddings always come from Ollama |
 | API keys never reach the browser | Pass | Auto, and a search through the built files |
-| Desktop, tablet, phone | Pass | Browser, no sideways scrolling: 10 pages at 375 px, the landing, documents and admin pages at 768 px, chat, settings, login and register at 1440 px |
+| Desktop, tablet, phone | Pass | Browser, no sideways scrolling: 10 pages at 375 px, the landing, documents and admin pages at 768 px, chat, settings, login and register at 1440 px. Corrected on 2026-12-20: the dashboard was too wide on phones when a chat had a long title. Fixed, and all 12 pages now fit at 320, 375, 768, 1024 and 1280 px |
 | Empty, loading, error and success states | Pass | Browser |
 | Keyboard and visible focus | Pass | Browser: dashboard, document menu and windows, source panel. Not every page was gone through by keyboard |
 

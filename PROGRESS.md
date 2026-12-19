@@ -72,6 +72,8 @@ None. Phase 11 is completed.
 | Phase 10 testing and security (PRD test plan, 30-question evaluation, security review, accessibility check) | 2026-12-19 | 81 automated tests passed. All results and known limits are in `TEST_REPORT.md` |
 | Phase 11 portfolio readiness (README, demo PDFs, screenshots, interview notes) | 2026-12-19 | README followed step by step on a fresh copy with a new Ubuntu and database: setup, demo with both AIs and all 82 tests work. Not repeated: installing Node.js, Ollama and WSL itself |
 | New landing page, and a light, dark and system theme for the whole app | 2026-12-20 | Requested after Phase 11. All pages checked in both themes for contrast, layout and switching |
+| Question before logging out, red logout button, hand pointer on everything clickable, new FAQ, call to action and footer | 2026-12-20 | Checked in both themes, with the keyboard and at 5 screen widths |
+| Scroll animations on the landing page with Motion (Framer Motion) | 2026-12-20 | Steady 60 frames per second, also with a 4 times slower processor. Respects "reduce motion", and everything is visible without JavaScript |
 
 Only list features that are implemented and verified.
 
@@ -91,6 +93,7 @@ Only list features that are implemented and verified.
 | B10 | A small malicious PDF could freeze the whole server | Critical | Resolved 2026-12-19 | PDFs are read in a separate thread with time and memory limits |
 | B11 | The fix for B10 broke PDF reading with `npm run dev`: every PDF was "damaged" | Critical | Resolved 2026-12-19 | The thread copied the start options and watch mode of the server. Now it gets neither, and no passwords or keys either. With a new test |
 | B12 | The first upload after a fresh install could restart the server with `npm run dev` | Medium | Resolved 2026-12-19 | Watch mode also watched the files the thread loads. Same fix as B11 |
+| B13 | Phones: the dashboard was wider than the screen when a chat had a long title | Medium | Resolved 2026-12-20 | The list column grew with the title. Earlier checks missed it, because they compared with `innerWidth`, which grows too. Now they compare with the real screen width |
 
 Severity:
 - Critical

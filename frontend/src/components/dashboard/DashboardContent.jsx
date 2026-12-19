@@ -67,7 +67,8 @@ export function DashboardContent() {
         )}
       </div>
 
-      <div className="grid gap-10 lg:grid-cols-2">
+      {/* "grid-cols-1" lets long titles be cut with "…" instead of widening the page on phones */}
+      <div className="grid grid-cols-1 gap-10 lg:grid-cols-2">
         <RecentList title="Recent documents" emptyText="No documents yet." allHref="/documents">
           {recentDocuments.map((document) => (
             <RecentItem key={document.id} href={`/documents/${document.id}`} name={document.name}>

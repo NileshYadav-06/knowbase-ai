@@ -14,6 +14,14 @@ const sides = {
 export function Drawer({ open, onClose, label, side = "left", children }) {
   const dialogRef = useDialog(open);
 
+  // React also tells us when a window inside the drawer closes, e.g. "Log out?".
+  // The drawer must stay open then.
+  function handleClose(event) {
+    if (event.target === dialogRef.current) {
+      onClose();
+    }
+  }
+
   function handleClick(event) {
     // A click on the dialog itself, not on its content, means
     // the user clicked the dark area outside the panel
@@ -26,7 +34,7 @@ export function Drawer({ open, onClose, label, side = "left", children }) {
     <dialog
       ref={dialogRef}
       aria-label={label}
-      onClose={onClose}
+      onClose={handleClose}
       onClick={handleClick}
       className={`m-0 h-dvh max-h-none bg-surface text-foreground shadow-popover backdrop:bg-backdrop ${sides[side]}`}
     >

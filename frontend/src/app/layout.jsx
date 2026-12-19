@@ -41,9 +41,15 @@ export default function RootLayout({ children }) {
       lang="en"
       className={`${instrumentSans.variable} ${sourceSerif.variable}`}
       suppressHydrationWarning
+      // Next.js turns smooth scrolling off while it changes pages, see globals.css
+      data-scroll-behavior="smooth"
     >
       <body>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        {/* Without JavaScript nothing can move in, so show it right away */}
+        <noscript>
+          <style>{"[data-reveal] { opacity: 1 !important; transform: none !important; }"}</style>
+        </noscript>
         <ToastProvider>
           <AuthProvider>{children}</AuthProvider>
         </ToastProvider>

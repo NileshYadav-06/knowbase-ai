@@ -87,7 +87,7 @@ export function PagePreview({ documentId, pageCount, initialPage }) {
     <section aria-label="Text of the document" className="mt-10">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-lg font-semibold">Text</h2>
-        <div className="flex items-center gap-3 text-sm">
+        <div className="flex items-center gap-2 text-sm sm:gap-3">
           <Button variant="secondary" disabled={pageNumber === 1} onClick={() => goToPage(pageNumber - 1)}>
             Previous
           </Button>

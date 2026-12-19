@@ -1,5 +1,6 @@
 "use client";
 
+import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
 import Link from "next/link";
 import { useState } from "react";
 import { Icon } from "@/components/ui/Icon";
@@ -35,6 +36,11 @@ export function ProductPreview() {
   const [selected, setSelected] = useState(0);
   const source = sources[selected];
 
+  // The window is tilted by 9 degrees and turns to the front while scrolling
+  const { scrollY } = useScroll();
+  const tilt = useTransform(scrollY, [0, 350], [9, 0]);
+  const wantsLessMotion = useReducedMotion();
+
   // The round number after a sentence
   function renderCitation(index) {
     const isSelected = index === selected;
@@ -58,9 +64,12 @@ export function ProductPreview() {
 
   return (
     <figure>
-      {/* On wide screens the window is tilted. It turns to the front when
-          someone points at it or uses it with the keyboard. */}
-      <div className="flex overflow-hidden rounded-lg border border-border bg-surface shadow-window transition-transform duration-500 ease-out xl:text-sm xl:[transform:perspective(1600px)_rotateY(-9deg)_rotateX(2deg)] xl:focus-within:transform-none xl:hover:transform-none">
+      {/* The tilt is only used on wide screens (xl). The window also turns to the
+          front when someone points at it or uses it with the keyboard. */}
+      <motion.div
+        style={{ "--tilt": wantsLessMotion ? 9 : tilt }}
+        className="flex overflow-hidden rounded-lg border border-border bg-surface shadow-window transition-transform duration-300 ease-out xl:text-sm xl:[transform:perspective(1600px)_rotateY(calc(var(--tilt)*-1deg))_rotateX(calc(var(--tilt)*0.2deg))] xl:focus-within:transform-none xl:hover:transform-none"
+      >
         {/* Only a picture of the menu, so it is hidden from screen readers */}
         <div aria-hidden="true" className="hidden w-32 shrink-0 border-r border-border p-2.5 text-xs font-medium lg:block">
           <span className="mb-4 block px-2 pt-1.5 font-semibold">Knowbase AI</span>
@@ -116,7 +125,7 @@ export function ProductPreview() {
             </div>
           </div>
         </div>
-      </div>
+      </motion.div>
       <figcaption className="mt-5 text-sm text-muted">
         Try it: select 1 or 2 in the answer. The handbook is a made-up example.
       </figcaption>

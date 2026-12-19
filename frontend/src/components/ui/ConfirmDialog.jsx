@@ -4,9 +4,9 @@ import { useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { Dialog } from "@/components/ui/Dialog";
 
-// Asks "are you sure?" before something is deleted.
-// "children" explains what will be deleted.
-export function DeleteDialog({ open, onClose, title, onDelete, children }) {
+// Asks "are you sure?" before something important happens.
+// "children" explains what will happen, confirmLabel is the text of the red button.
+export function ConfirmDialog({ open, onClose, title, confirmLabel, onConfirm, children }) {
   const [error, setError] = useState(null);
   const [isBusy, setIsBusy] = useState(false);
 
@@ -15,11 +15,11 @@ export function DeleteDialog({ open, onClose, title, onDelete, children }) {
     onClose();
   }
 
-  async function handleDelete() {
+  async function handleConfirm() {
     setError(null);
     setIsBusy(true);
     try {
-      await onDelete();
+      await onConfirm();
       handleClose();
     } catch (err) {
       setError(err);
@@ -40,8 +40,8 @@ export function DeleteDialog({ open, onClose, title, onDelete, children }) {
         <Button variant="secondary" onClick={handleClose}>
           Cancel
         </Button>
-        <Button variant="danger" onClick={handleDelete} disabled={isBusy}>
-          Delete
+        <Button variant="danger" onClick={handleConfirm} disabled={isBusy}>
+          {confirmLabel}
         </Button>
       </div>
     </Dialog>

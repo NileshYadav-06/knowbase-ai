@@ -49,6 +49,8 @@
   --color-primary: light-dark(#527A64, #8FBCA2);
   --color-primary-hover: light-dark(#42634F, #A9CFB9);
   --color-primary-soft: light-dark(#EEF3EF, #253029);
+  --color-deep: light-dark(#234032, #21392D); /* the dark green panel on the landing page */
+  --color-on-deep: #F3F7F4;
   --color-on-solid: light-dark(#FFFFFF, #141714); /* text on a filled primary, danger or foreground area */
   --color-backdrop: light-dark(rgb(32 35 31 / 0.4), rgb(0 0 0 / 0.65)); /* behind open dialogs */
 
@@ -61,6 +63,7 @@
   --color-success: light-dark(#3D7A55, #7FC79B);
   --color-warning: light-dark(#8F5A0C, #E2B560);
   --color-danger: light-dark(#B3261E, #F2A39B);
+  --color-danger-solid: light-dark(#B3261E, #C23B31); /* red buttons, always with white text */
   --color-danger-soft: light-dark(#FCEEEE, #3A2321);
 
   /* Border radius */
@@ -75,6 +78,7 @@
 
   /* Animations */
   --animate-highlight: highlight 700ms ease-out both;
+  --animate-rise: rise 800ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 body {
@@ -84,19 +88,65 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* One consistent, clearly visible focus style for keyboard users */
-:focus-visible {
-  outline: 2px solid var(--color-primary);
-  outline-offset: 2px;
+/* The hand pointer for everything that can be clicked. Links have it already.
+   In the base layer, so classes like "cursor-not-allowed" still win. */
+@layer base {
+  button:not(:disabled),
+  select:not(:disabled),
+  summary {
+    cursor: pointer;
+  }
+}
+
+/* One consistent, clearly visible focus style for keyboard users.
+   In the base layer, so a button on a dark area can choose another color. */
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+}
+
+/* The questions on the landing page open smoothly. Browsers that don't know
+   this yet simply open them at once. */
+.faq-item {
+  interpolate-size: allow-keywords;
+}
+.faq-item::details-content {
+  height: 0;
+  overflow: clip;
+  transition:
+    height 250ms ease-out,
+    content-visibility 250ms allow-discrete;
+}
+.faq-item[open]::details-content {
+  height: auto;
 }
 
 /* Draws the highlighter from left to right, like a real marker */
 @keyframes highlight {
   from {
     background-size: 0% 100%;
+    color: inherit; /* the dark text would be invisible on a dark page before the yellow arrives */
   }
   to {
     background-size: 100% 100%;
+  }
+}
+
+/* The first screen of the landing page moves up into its place */
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 24px;
+  }
+}
+
+/* Links like "How it works" glide to their section. Only on the landing page,
+   the rest of the app should react at once. */
+@media (prefers-reduced-motion: no-preference) {
+  html:has(#how-it-works) {
+    scroll-behavior: smooth;
   }
 }
 
@@ -109,8 +159,10 @@ body {
 /* Respect users who ask the system for less motion */
 @media (prefers-reduced-motion: reduce) {
   *,
-  ::backdrop {
+  ::backdrop,
+  ::details-content {
     transition-duration: 0ms !important;
     animation-duration: 0ms !important;
+    animation-delay: 0ms !important;
   }
 }

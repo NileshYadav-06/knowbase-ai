@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { DeleteDialog } from "@/components/ui/DeleteDialog";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { Menu } from "@/components/ui/Menu";
 import { RenameDialog } from "@/components/ui/RenameDialog";
 import { useToast } from "@/components/ui/Toast";
@@ -48,15 +48,16 @@ export function DocumentActions({ document, onRenamed, onDeleted }) {
         currentName={document.name}
         onRename={handleRename}
       />
-      <DeleteDialog
+      <ConfirmDialog
         open={openDialog === "delete"}
         onClose={() => setOpenDialog(null)}
         title="Delete this document?"
-        onDelete={handleDelete}
+        confirmLabel="Delete"
+        onConfirm={handleDelete}
       >
         <span className="font-medium wrap-anywhere text-foreground">{document.name}</span> and its text will be
         deleted. This can&apos;t be undone.
-      </DeleteDialog>
+      </ConfirmDialog>
     </>
   );
 }

@@ -2,7 +2,9 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useState } from "react";
 import { ConversationList } from "@/components/chat/ConversationList";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { Icon } from "@/components/ui/Icon";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { useToast } from "@/components/ui/Toast";
@@ -25,15 +27,13 @@ export function SidebarContent({ onNavigate }) {
   const pathname = usePathname();
   const { user, logout } = useAuth();
   const showToast = useToast();
+  const [isAskingLogout, setIsAskingLogout] = useState(false);
   const visibleLinks = user.role === "ADMIN" ? [...links, adminLink] : links;
 
+  // If this fails, the dialog stays open and shows the error
   async function handleLogout() {
-    try {
-      await logout();
-      showToast("You are logged out");
-    } catch (error) {
-      showToast(error.message, "error");
-    }
+    await logout();
+    showToast("You are logged out");
   }
 
   return (
@@ -73,17 +73,26 @@ export function SidebarContent({ onNavigate }) {
             {user.email}
           </p>
         </div>
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-2">
           <button
             type="button"
-            onClick={handleLogout}
-            className="flex h-11 flex-1 items-center gap-3 rounded-sm px-3 text-sm font-medium transition-colors hover:bg-background"
+            onClick={() => setIsAskingLogout(true)}
+            className="flex h-11 flex-1 items-center justify-center gap-2 rounded-sm bg-danger-solid px-3 text-sm font-medium text-white transition-colors hover:bg-danger-solid/85"
           >
             <Icon name="logout" />
             Log out
           </button>
           <ThemeToggle />
         </div>
+        <ConfirmDialog
+          open={isAskingLogout}
+          onClose={() => setIsAskingLogout(false)}
+          title="Log out?"
+          confirmLabel="Log out"
+          onConfirm={handleLogout}
+        >
+          You need your email and password to log in again. Your documents and chats stay saved.
+        </ConfirmDialog>
       </div>
     </>
   );

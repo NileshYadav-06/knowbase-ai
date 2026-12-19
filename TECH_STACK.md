@@ -16,6 +16,8 @@ Design tokens (colors, radius, shadows, fonts, motion) are defined once as CSS v
 
 No extra frontend libraries at the start: built-in `fetch` for API calls, React context for the logged-in user.
 
+Added on 2026-12-20, requested by the owner: **Motion** 15 (`motion`, the new name of Framer Motion, MIT licence) for the scroll animations. Only the landing page loads it.
+
 ## 2. Backend
 
 | Technology | Version | Responsibility |

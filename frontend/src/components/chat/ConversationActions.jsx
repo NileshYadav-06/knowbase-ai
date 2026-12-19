@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { DeleteDialog } from "@/components/ui/DeleteDialog";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { Menu } from "@/components/ui/Menu";
 import { RenameDialog } from "@/components/ui/RenameDialog";
 import { useToast } from "@/components/ui/Toast";
@@ -46,15 +46,16 @@ export function ConversationActions({ conversationId, title, onRenamed }) {
         currentName={title}
         onRename={handleRename}
       />
-      <DeleteDialog
+      <ConfirmDialog
         open={openDialog === "delete"}
         onClose={() => setOpenDialog(null)}
         title="Delete this chat?"
-        onDelete={handleDelete}
+        confirmLabel="Delete"
+        onConfirm={handleDelete}
       >
         All questions and answers in <span className="font-medium wrap-anywhere text-foreground">{title}</span>{" "}
         will be deleted. Your documents stay. This can&apos;t be undone.
-      </DeleteDialog>
+      </ConfirmDialog>
     </>
   );
 }
