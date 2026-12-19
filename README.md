@@ -126,6 +126,9 @@ npm --prefix backend install
 npm --prefix frontend install
 ```
 
+If PowerShell says that *running scripts is disabled*, write `npm.cmd` instead of `npm` in every command. You don't need to
+change any Windows security setting.
+
 Open `backend/.env` and put your database password into `DATABASE_URL`. For better answers, add a free
 [Gemini key](https://aistudio.google.com/apikey) as `GEMINI_API_KEY`. Without one, the local AI writes all answers.
 
