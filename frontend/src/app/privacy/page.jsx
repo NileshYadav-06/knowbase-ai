@@ -19,7 +19,7 @@ const sections = [
   },
   {
     title: "Cookies",
-    text: "There is one cookie. It keeps you logged in for up to 7 days. There are no advertising or tracking cookies.",
+    text: "There is one cookie. It keeps you logged in for up to 7 days. There are no advertising or tracking cookies. If you choose a light or dark theme, your browser remembers that choice on your device.",
   },
 ];
 
@@ -27,7 +27,7 @@ export default function PrivacyPage() {
   return (
     <>
       <SiteHeader />
-      <main className="mx-auto max-w-6xl px-4 pt-10 pb-24 sm:px-6">
+      <main className="mx-auto max-w-7xl px-4 pt-10 pb-24 sm:px-6">
         <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">Privacy</h1>
         {sections.map((section) => (
           <section key={section.title} className="mt-10 max-w-prose">

@@ -7,6 +7,7 @@ import "./globals.css";
 // so the browser never calls Google Fonts directly.
 const instrumentSans = Instrument_Sans({
   subsets: ["latin"],
+  style: ["normal", "italic"],
   variable: "--font-instrument",
 });
 
@@ -24,10 +25,25 @@ export const metadata = {
   description: "Ask questions about your PDFs and see the exact page behind every answer.",
 };
 
+// Sets the saved theme before the page is drawn. Without this, people who chose
+// dark would see a white flash on every reload. See lib/theme.js.
+const themeScript = `
+  try {
+    const theme = localStorage.getItem("theme");
+    if (theme === "light" || theme === "dark") document.documentElement.dataset.theme = theme;
+  } catch {}
+`;
+
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={`${instrumentSans.variable} ${sourceSerif.variable}`}>
+    // suppressHydrationWarning: the script below may add data-theme, which the server doesn't know
+    <html
+      lang="en"
+      className={`${instrumentSans.variable} ${sourceSerif.variable}`}
+      suppressHydrationWarning
+    >
       <body>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
         <ToastProvider>
           <AuthProvider>{children}</AuthProvider>
         </ToastProvider>

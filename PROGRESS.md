@@ -71,6 +71,7 @@ None. Phase 11 is completed.
 | Phase 9 dashboard and settings (real numbers, recent documents and chats, name, Gemini on or off, AI status, password change, account deletion) | 2026-12-19 | 74 automated tests pass; checked in the browser with a separate copy of the app and the test database |
 | Phase 10 testing and security (PRD test plan, 30-question evaluation, security review, accessibility check) | 2026-12-19 | 81 automated tests passed. All results and known limits are in `TEST_REPORT.md` |
 | Phase 11 portfolio readiness (README, demo PDFs, screenshots, interview notes) | 2026-12-19 | README followed step by step on a fresh copy with a new Ubuntu and database: setup, demo with both AIs and all 82 tests work. Not repeated: installing Node.js, Ollama and WSL itself |
+| New landing page, and a light, dark and system theme for the whole app | 2026-12-20 | Requested after Phase 11. All pages checked in both themes for contrast, layout and switching |
 
 Only list features that are implemented and verified.
 

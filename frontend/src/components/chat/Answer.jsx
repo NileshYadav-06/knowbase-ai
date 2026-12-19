@@ -52,7 +52,9 @@ export function Answer({ message, selectedSource, onSelectSource }) {
         aria-label={`Source ${number}: ${source.documentName}, page ${source.pageNumber}`}
         // The invisible "after" area makes the small circle easier to tap
         className={`relative mx-0.5 inline-flex size-6 items-center justify-center rounded-full align-text-bottom text-xs font-semibold transition-colors after:absolute after:-inset-2 ${
-          isSelected ? "bg-evidence" : "bg-primary-soft text-primary-hover hover:bg-evidence"
+          isSelected
+            ? "bg-evidence text-on-evidence"
+            : "bg-primary-soft text-primary-hover hover:bg-evidence hover:text-on-evidence"
         }`}
       >
         {number}

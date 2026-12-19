@@ -19,7 +19,12 @@ server checks every source it names, and if the answer isn't in your files, the 
 - **Choose your AI.** Google Gemini's free plan, with a local model as backup. Or only the local model, and then nothing
   leaves your computer.
 - **Private accounts.** Every document and chat belongs to one user, and the server checks this on every request.
+- **Light and dark theme.** It follows your device, or you choose one yourself.
 - **Admin page** with system status and usage numbers, but without anyone's content.
+
+| Light | Dark |
+|---|---|
+| ![Landing page in the light theme](docs/screenshots/landing.png) | ![Landing page in the dark theme](docs/screenshots/landing-dark.png) |
 
 | Dashboard | Documents |
 |---|---|

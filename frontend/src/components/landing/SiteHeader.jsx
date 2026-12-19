@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/Button";
 import { Drawer } from "@/components/ui/Drawer";
 import { Icon } from "@/components/ui/Icon";
 import { Logo } from "@/components/ui/Logo";
+import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { useAuth } from "@/lib/auth-context";
 
 const sections = [
@@ -20,18 +21,18 @@ export function SiteHeader() {
 
   // People who are already logged in don't need the sign-up buttons
   const accountButtons = user ? (
-    <Button href="/dashboard">Open dashboard</Button>
+    <Button href="/dashboard" shape="pill">Open dashboard</Button>
   ) : (
     <>
-      <Button href="/login" variant="secondary">
+      <Button href="/login" variant="secondary" shape="pill">
         Log in
       </Button>
-      <Button href="/register">Get started</Button>
+      <Button href="/register" shape="pill">Get started</Button>
     </>
   );
 
   return (
-    <header className="mx-auto flex max-w-6xl items-center justify-between gap-6 px-4 py-4 sm:px-6">
+    <header className="mx-auto flex max-w-7xl items-center justify-between gap-6 px-4 py-4 sm:px-6">
       <Logo />
 
       <nav aria-label="Sections" className="hidden gap-7 text-sm font-medium lg:flex">
@@ -42,16 +43,18 @@ export function SiteHeader() {
         ))}
       </nav>
 
-      <div className="hidden gap-3 lg:flex">{accountButtons}</div>
-
-      <button
-        type="button"
-        onClick={() => setMenuIsOpen(true)}
-        aria-label="Open menu"
-        className="-mr-2 flex size-11 items-center justify-center rounded-sm hover:bg-primary-soft lg:hidden"
-      >
-        <Icon name="menu" />
-      </button>
+      <div className="flex items-center gap-1 lg:gap-3">
+        <ThemeToggle />
+        <div className="hidden gap-3 lg:flex">{accountButtons}</div>
+        <button
+          type="button"
+          onClick={() => setMenuIsOpen(true)}
+          aria-label="Open menu"
+          className="-mr-2 flex size-11 items-center justify-center rounded-sm hover:bg-primary-soft lg:hidden"
+        >
+          <Icon name="menu" />
+        </button>
+      </div>
 
       <Drawer open={menuIsOpen} onClose={() => setMenuIsOpen(false)} label="Menu">
         <nav aria-label="Sections" className="px-3">

@@ -779,7 +779,7 @@ Preferences:
 
 -   Select AI answer provider.
 -   Set default chat scope if supported.
--   Theme preference may be deferred.
+-   Theme preference: system, light or dark (built on 2026-12-20).
 
 Account:
 

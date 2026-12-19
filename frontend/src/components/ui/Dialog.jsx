@@ -14,7 +14,7 @@ export function Dialog({ open, onClose, title, children }) {
       aria-labelledby={titleId}
       onClose={onClose}
       // text-left and text-base: don't copy the text style of the place it is used in
-      className="m-auto w-[calc(100%-2rem)] max-w-md rounded-md bg-surface p-6 text-left text-base text-foreground shadow-popover backdrop:bg-foreground/40"
+      className="m-auto w-[calc(100%-2rem)] max-w-md rounded-md bg-surface p-6 text-left text-base text-foreground shadow-popover backdrop:bg-backdrop"
     >
       <h2 id={titleId} className="text-lg font-semibold">
         {title}

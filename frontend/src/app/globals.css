@@ -1,6 +1,34 @@
 @import "tailwindcss";
 
 /*
+  Light and dark theme.
+  "color-scheme" decides which half of light-dark(light, dark) is used below.
+  Normally the device decides. A choice of the user (see lib/theme.js) is
+  written on <html> as data-theme and wins.
+*/
+:root {
+  color-scheme: light dark;
+}
+[data-theme="light"] {
+  color-scheme: light;
+}
+[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+/* For the few things that are not a color, e.g. "dark:hidden" */
+@custom-variant dark {
+  &:where([data-theme="dark"] *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:where(html:not([data-theme]) *) {
+      @slot;
+    }
+  }
+}
+
+/*
   Design tokens.
   Everything inside @theme becomes a Tailwind utility AND a normal CSS variable.
   For example --color-primary gives us classes like bg-primary / text-primary,
@@ -11,25 +39,29 @@
   --font-sans: var(--font-instrument), ui-sans-serif, system-ui, sans-serif;
   --font-serif: var(--font-source-serif), ui-serif, Georgia, serif;
 
-  /* Colors */
-  --color-background: #FAFAF8;
-  --color-surface: #FFFFFF;
-  --color-foreground: #20231F;
-  --color-muted: #666D65; /* a bit darker than the first design, so small text is readable */
-  --color-border: #E9EBE7;
-  --color-border-strong: #868D85; /* edges of inputs, which must be easy to see */
-  --color-primary: #527A64;
-  --color-primary-hover: #42634F;
-  --color-primary-soft: #EEF3EF;
+  /* Colors: light-dark(value in light mode, value in dark mode) */
+  --color-background: light-dark(#FAFAF8, #141714);
+  --color-surface: light-dark(#FFFFFF, #1C201D);
+  --color-foreground: light-dark(#20231F, #E8EBE6);
+  --color-muted: light-dark(#666D65, #A4ACA3); /* dark enough (or light enough) for small text */
+  --color-border: light-dark(#E9EBE7, #2E342F);
+  --color-border-strong: light-dark(#868D85, #7A837A); /* edges of inputs, which must be easy to see */
+  --color-primary: light-dark(#527A64, #8FBCA2);
+  --color-primary-hover: light-dark(#42634F, #A9CFB9);
+  --color-primary-soft: light-dark(#EEF3EF, #253029);
+  --color-on-solid: light-dark(#FFFFFF, #141714); /* text on a filled primary, danger or foreground area */
+  --color-backdrop: light-dark(rgb(32 35 31 / 0.4), rgb(0 0 0 / 0.65)); /* behind open dialogs */
 
-  /* The highlighter. Only for text that is evidence for an answer. */
-  --color-evidence: #FBE99A;
+  /* The highlighter. Only for text that is evidence for an answer.
+     It stays yellow in both themes, so its text is always dark. */
+  --color-evidence: light-dark(#FBE99A, #E9D584);
+  --color-on-evidence: #20231F;
 
   /* Status colors for badges, alerts and errors */
-  --color-success: #3D7A55;
-  --color-warning: #8F5A0C;
-  --color-danger: #B3261E;
-  --color-danger-soft: #FCEEEE;
+  --color-success: light-dark(#3D7A55, #7FC79B);
+  --color-warning: light-dark(#8F5A0C, #E2B560);
+  --color-danger: light-dark(#B3261E, #F2A39B);
+  --color-danger-soft: light-dark(#FCEEEE, #3A2321);
 
   /* Border radius */
   --radius-sm: 8px;
@@ -37,8 +69,9 @@
   --radius-lg: 18px;
 
   /* Shadows */
-  --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.04);
-  --shadow-popover: 0 8px 30px rgba(0, 0, 0, 0.08);
+  --shadow-card: 0 4px 20px light-dark(rgb(0 0 0 / 0.04), rgb(0 0 0 / 0.2));
+  --shadow-popover: 0 8px 30px light-dark(rgb(0 0 0 / 0.08), rgb(0 0 0 / 0.45));
+  --shadow-window: 0 30px 60px -20px light-dark(rgb(32 35 31 / 0.28), rgb(0 0 0 / 0.7));
 
   /* Animations */
   --animate-highlight: highlight 700ms ease-out both;
@@ -68,7 +101,7 @@ body {
 }
 
 .evidence {
-  color: inherit;
+  color: var(--color-on-evidence);
   background: linear-gradient(var(--color-evidence), var(--color-evidence)) no-repeat;
   background-size: 100% 100%;
 }

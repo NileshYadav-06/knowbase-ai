@@ -28,7 +28,7 @@ export function Drawer({ open, onClose, label, side = "left", children }) {
       aria-label={label}
       onClose={onClose}
       onClick={handleClick}
-      className={`m-0 h-dvh max-h-none bg-surface text-foreground shadow-popover backdrop:bg-foreground/40 ${sides[side]}`}
+      className={`m-0 h-dvh max-h-none bg-surface text-foreground shadow-popover backdrop:bg-backdrop ${sides[side]}`}
     >
       <div className="flex h-full flex-col">
         <div className="flex justify-end px-2 pt-2">

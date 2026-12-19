@@ -1,7 +1,9 @@
-import { EvidenceDemo } from "@/components/landing/EvidenceDemo";
+import { Features } from "@/components/landing/Features";
+import { Hero, HeroBackground } from "@/components/landing/Hero";
 import { SiteFooter } from "@/components/landing/SiteFooter";
 import { SiteHeader } from "@/components/landing/SiteHeader";
 import { Button } from "@/components/ui/Button";
+import { Icon } from "@/components/ui/Icon";
 
 const steps = [
   {
@@ -52,118 +54,97 @@ const questions = [
   },
 ];
 
+// All sections have the same width
+const container = "mx-auto max-w-7xl px-4 sm:px-6";
+
 export default function LandingPage() {
   return (
-    <>
+    // "isolate" and "overflow-hidden" keep the background shapes behind and inside the page
+    <div className="relative isolate overflow-hidden">
+      <HeroBackground />
       <SiteHeader />
 
-      <main className="mx-auto max-w-6xl px-4 sm:px-6">
-        <section className="pt-12 pb-20 sm:pt-20 sm:pb-28">
-          <h1 className="max-w-3xl text-5xl leading-[1.05] font-semibold tracking-tight text-balance sm:text-7xl">
-            {/* "block" starts each sentence on its own line, also on phones */}
-            <span className="block">Ask your PDFs. </span>
-            <span className="block">Check every answer.</span>
-          </h1>
-          <p className="mt-6 max-w-xl text-lg text-muted">
-            Knowbase AI answers questions from the documents you upload, and shows you the sentence and page
-            behind each answer.
-          </p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Button href="/register">Get started</Button>
-            <Button href="/#how-it-works" variant="secondary">
-              See how it works
+      <main>
+        <div className={container}>
+          <Hero />
+          <Features />
+        </div>
+
+        {/* A colored band with a curved top edge */}
+        <section id="how-it-works" className="mt-8">
+          <svg viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true" className="block h-10 w-full sm:h-20">
+            <path d="M0 80C380 -5 1060 -5 1440 80Z" className="fill-primary-soft" />
+          </svg>
+          {/* -mt-px: no thin line between the curve and the band */}
+          <div className="-mt-px bg-primary-soft pt-8 pb-20">
+            <div className={container}>
+              <h2 className="text-3xl font-semibold tracking-tight sm:text-5xl">How it works</h2>
+              <ol className="mt-12 grid gap-10 md:grid-cols-3">
+                {steps.map((step, index) => (
+                  <li key={step.title}>
+                    <div aria-hidden="true" className="flex items-center gap-4">
+                      <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-primary text-lg font-semibold text-on-solid">
+                        {index + 1}
+                      </span>
+                      {/* The line to the next step */}
+                      {index < steps.length - 1 && <span className="hidden h-px flex-1 bg-border-strong md:block" />}
+                    </div>
+                    <h3 className="mt-5 text-2xl font-semibold">{step.title}</h3>
+                    <p className="mt-2 max-w-sm text-muted">{step.text}</p>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          </div>
+        </section>
+
+        <div className={container}>
+          <section id="use-cases" className="py-20">
+            <h2 className="text-3xl font-semibold tracking-tight sm:text-5xl">What people can ask</h2>
+            <dl className="mt-12 grid gap-x-8 gap-y-10 md:grid-cols-2">
+              {useCases.map((useCase) => (
+                <div key={useCase.who}>
+                  <dt className="pl-1 font-medium text-primary-hover">{useCase.who}</dt>
+                  {/* One square corner makes it look like a message in a chat */}
+                  <dd className="mt-2 rounded-lg rounded-tl-none border border-border bg-surface px-6 py-5 text-xl text-pretty shadow-card">
+                    {useCase.question}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+
+          <section id="faq" className="grid gap-10 border-t border-border py-20 lg:grid-cols-[1fr_2fr] lg:gap-16">
+            <h2 className="text-3xl font-semibold tracking-tight sm:text-5xl">Questions</h2>
+            {/* <details> opens and closes without any JavaScript */}
+            <div className="divide-y divide-border">
+              {questions.map((item) => (
+                <details key={item.question} className="group py-1">
+                  <summary className="flex cursor-pointer list-none items-center justify-between gap-4 rounded-sm py-4 text-lg font-medium [&::-webkit-details-marker]:hidden">
+                    {item.question}
+                    <span aria-hidden="true" className="text-2xl leading-none text-primary transition-transform group-open:rotate-45">
+                      +
+                    </span>
+                  </summary>
+                  <p className="max-w-prose pb-5 text-muted">{item.answer}</p>
+                </details>
+              ))}
+            </div>
+          </section>
+
+          <section className="mb-20 flex flex-wrap items-center justify-between gap-8 rounded-lg bg-primary-soft px-6 py-12 sm:px-12 sm:py-16">
+            <h2 className="max-w-xl text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
+              Start with a PDF you already have
+            </h2>
+            <Button href="/register" shape="pill">
+              Get started
+              <Icon name="arrow" className="size-4" />
             </Button>
-          </div>
-          <div className="mt-14 sm:mt-20">
-            <EvidenceDemo />
-          </div>
-        </section>
-
-        <section id="features" className="grid gap-10 border-t border-border py-20 lg:grid-cols-[1fr_2fr] lg:gap-16">
-          <h2 className="text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
-            Answers you don&apos;t have to take on trust
-          </h2>
-          <div className="space-y-12">
-            <div>
-              <h3 className="text-xl font-semibold">It searches by meaning</h3>
-              <p className="mt-2 max-w-prose text-muted">
-                Ask about holidays and it finds the section on paid leave. You don&apos;t need to guess the
-                exact words the document uses.
-              </p>
-            </div>
-            <div>
-              <h3 className="text-xl font-semibold">Every source is a real page</h3>
-              <p className="mt-2 max-w-prose text-muted">
-                Page numbers come from your PDF, never from the AI. Each source opens the passage that was
-                used for the answer.
-              </p>
-            </div>
-            <div>
-              <h3 className="text-xl font-semibold">It tells you when the answer isn&apos;t there</h3>
-              <p className="mt-2 max-w-prose text-muted">
-                If your documents don&apos;t cover a question, you get a plain reply instead of a guess:
-              </p>
-              <p className="mt-4 w-fit max-w-prose rounded-md border border-border bg-surface px-4 py-3">
-                I couldn&apos;t find enough information in the selected documents.
-              </p>
-            </div>
-          </div>
-        </section>
-
-        <section id="how-it-works" className="border-t border-border py-20">
-          <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">How it works</h2>
-          <ol className="mt-10 grid gap-10 md:grid-cols-3">
-            {steps.map((step, index) => (
-              <li key={step.title}>
-                <span aria-hidden="true" className="font-serif text-5xl text-primary">
-                  {index + 1}
-                </span>
-                <h3 className="mt-3 text-xl font-semibold">{step.title}</h3>
-                <p className="mt-2 max-w-prose text-muted">{step.text}</p>
-              </li>
-            ))}
-          </ol>
-        </section>
-
-        <section id="use-cases" className="border-t border-border py-20">
-          <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">What people can ask</h2>
-          <dl className="mt-10 space-y-6">
-            {useCases.map((useCase) => (
-              <div key={useCase.who} className="grid gap-1 sm:grid-cols-[11rem_1fr] sm:items-baseline">
-                <dt className="text-muted">{useCase.who}</dt>
-                <dd className="text-xl text-balance sm:text-2xl">{useCase.question}</dd>
-              </div>
-            ))}
-          </dl>
-        </section>
-
-        <section id="faq" className="grid gap-10 border-t border-border py-20 lg:grid-cols-[1fr_2fr] lg:gap-16">
-          <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">Questions</h2>
-          {/* <details> opens and closes without any JavaScript */}
-          <div className="divide-y divide-border">
-            {questions.map((item) => (
-              <details key={item.question} className="group py-1">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 rounded-sm py-4 text-lg font-medium [&::-webkit-details-marker]:hidden">
-                  {item.question}
-                  <span aria-hidden="true" className="text-2xl leading-none text-primary group-open:rotate-45">
-                    +
-                  </span>
-                </summary>
-                <p className="max-w-prose pb-5 text-muted">{item.answer}</p>
-              </details>
-            ))}
-          </div>
-        </section>
-
-        <section className="flex flex-wrap items-center justify-between gap-6 border-t border-border py-16">
-          <h2 className="text-2xl font-semibold tracking-tight text-balance sm:text-3xl">
-            Start with a PDF you already have
-          </h2>
-          <Button href="/register">Get started</Button>
-        </section>
+          </section>
+        </div>
       </main>
 
       <SiteFooter />
-    </>
+    </div>
   );
 }

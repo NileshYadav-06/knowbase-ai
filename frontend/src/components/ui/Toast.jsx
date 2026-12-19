@@ -32,7 +32,7 @@ export function ToastProvider({ children }) {
       <div aria-live="polite" className="pointer-events-none fixed inset-x-4 bottom-4 z-50 flex justify-center">
         {toast && (
           <div
-            className={`pointer-events-auto flex items-center gap-2 rounded-sm py-1 pr-1 pl-4 text-sm text-white shadow-popover ${
+            className={`pointer-events-auto flex items-center gap-2 rounded-sm py-1 pr-1 pl-4 text-sm text-on-solid shadow-popover ${
               toast.type === "error" ? "bg-danger" : "bg-foreground"
             }`}
           >
@@ -41,7 +41,7 @@ export function ToastProvider({ children }) {
               type="button"
               onClick={() => setToast(null)}
               aria-label="Close message"
-              className="flex size-10 items-center justify-center rounded-sm -outline-offset-4 outline-white hover:bg-white/15"
+              className="flex size-10 items-center justify-center rounded-sm -outline-offset-4 outline-on-solid hover:bg-on-solid/15"
             >
               <Icon name="close" className="size-4" />
             </button>

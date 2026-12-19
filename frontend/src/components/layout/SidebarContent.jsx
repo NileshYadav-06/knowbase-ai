@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ConversationList } from "@/components/chat/ConversationList";
 import { Icon } from "@/components/ui/Icon";
+import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { useToast } from "@/components/ui/Toast";
 import { useAuth } from "@/lib/auth-context";
 
@@ -72,14 +73,17 @@ export function SidebarContent({ onNavigate }) {
             {user.email}
           </p>
         </div>
-        <button
-          type="button"
-          onClick={handleLogout}
-          className="flex h-11 w-full items-center gap-3 rounded-sm px-3 text-sm font-medium transition-colors hover:bg-background"
-        >
-          <Icon name="logout" />
-          Log out
-        </button>
+        <div className="flex items-center gap-1">
+          <button
+            type="button"
+            onClick={handleLogout}
+            className="flex h-11 flex-1 items-center gap-3 rounded-sm px-3 text-sm font-medium transition-colors hover:bg-background"
+          >
+            <Icon name="logout" />
+            Log out
+          </button>
+          <ThemeToggle />
+        </div>
       </div>
     </>
   );
