@@ -1,6 +1,7 @@
 // Tests registration, login, logout and sessions through real HTTP requests.
 import { after, test } from 'node:test';
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import request from 'supertest';
 import { createApp } from '../src/app.js';
@@ -51,7 +52,7 @@ test('register creates the account, logs in and keeps the password secret', asyn
   assert.equal(response.status, 201);
   // Spaces removed and lowercased
   assert.equal(response.body.user.email, account.email);
-  assert.deepEqual(Object.keys(response.body.user).sort(), ['cloudAiEnabled', 'email', 'id', 'name']);
+  assert.deepEqual(Object.keys(response.body.user).sort(), ['cloudAiEnabled', 'email', 'id', 'name', 'role']);
 
   const cookie = response.headers['set-cookie'][0];
   assert.match(cookie, /HttpOnly/);
@@ -149,6 +150,33 @@ test('requests from other websites are blocked', async () => {
 
   const noOrigin = await request(app).post('/api/auth/login').send(body);
   assert.equal(noOrigin.status, 403);
+});
+
+test('the set-password command changes the password and logs out everywhere', async () => {
+  const account = newAccount('jack');
+  const oldCookie = cookieFrom(await post('register', account));
+
+  function run(email, ...typedLines) {
+    return spawnSync(process.execPath, ['scripts/setPassword.js', email], {
+      encoding: 'utf8',
+      input: typedLines.map((line) => `${line}\n`).join(''),
+    });
+  }
+
+  // Too short, not the same, and an unknown account change nothing
+  assert.equal(run(account.email, 'short', 'short').status, 1);
+  assert.equal(run(account.email, 'new-password-1', 'new-password-2').status, 1);
+  assert.equal(run(`nobody${emailEnding}`, 'new-password-1', 'new-password-1').status, 1);
+  assert.equal((await getMe(oldCookie)).status, 200);
+
+  const result = run(account.email, 'new-password-1', 'new-password-1');
+  assert.equal(result.status, 0, result.stderr);
+  // The password must never appear on the screen
+  assert.ok(!result.stdout.includes('new-password-1'));
+
+  assert.equal((await getMe(oldCookie)).status, 401);
+  assert.equal((await post('login', { email: account.email, password: PASSWORD })).status, 401);
+  assert.equal((await post('login', { email: account.email, password: 'new-password-1' })).status, 200);
 });
 
 test('one account is locked for a while after 10 wrong passwords', async () => {

@@ -11,7 +11,7 @@ const email = z
   .max(254, 'This email is too long')
   .pipe(z.email('Enter a valid email address'));
 
-const newPassword = z
+export const newPassword = z
   .string('Enter a password')
   .min(8, 'Use at least 8 characters')
   // bcrypt ignores everything after 72 bytes, so we refuse longer

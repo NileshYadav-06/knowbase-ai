@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/Button";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { Spinner } from "@/components/ui/Spinner";
 import { api } from "@/lib/api";
+import { joinBrokenLines } from "@/lib/format";
 
 // Shows the text we read from one page of a document.
 // A link like /documents/<id>?page=12 opens it at page 12. Citations will use that.
@@ -73,8 +74,8 @@ export function PagePreview({ documentId, pageCount, initialPage }) {
       >
         <p className="text-sm text-muted">Page {page.pageNumber}</p>
         {page.text ? (
-          // whitespace-pre-line keeps the line breaks of the document
-          <p className="mt-6 leading-relaxed wrap-anywhere whitespace-pre-line">{page.text}</p>
+          // whitespace-pre-line keeps the other line breaks of the document
+          <p className="mt-6 leading-relaxed wrap-anywhere whitespace-pre-line">{joinBrokenLines(page.text)}</p>
         ) : (
           <p className="mt-6 text-muted">This page has no readable text. Open the PDF to see it.</p>
         )}

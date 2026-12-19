@@ -11,6 +11,11 @@ datasource db {
   provider = "postgresql"
 }
 
+enum UserRole {
+  USER
+  ADMIN
+}
+
 enum DocumentStatus {
   uploading
   processing
@@ -30,14 +35,18 @@ enum MessageRole {
 }
 
 model User {
-  id             String   @id @default(uuid()) @db.Uuid
+  id             String    @id @default(uuid()) @db.Uuid
   // Always saved in lowercase, so the same email can't register twice
-  email          String   @unique
+  email          String    @unique
   name           String
   passwordHash   String
+  // ADMIN can see the admin page. Only the make-admin command can change this.
+  role           UserRole  @default(USER)
   // When false, answers come only from the local model
-  cloudAiEnabled Boolean  @default(true)
-  createdAt      DateTime @default(now())
+  cloudAiEnabled Boolean   @default(true)
+  // For the admin page. Sessions can't tell us, because logging out deletes them.
+  lastLoginAt    DateTime?
+  createdAt      DateTime  @default(now())
 
   sessions      Session[]
   documents     Document[]

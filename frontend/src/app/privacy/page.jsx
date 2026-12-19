@@ -7,15 +7,15 @@ export const metadata = { title: "Privacy" };
 const sections = [
   {
     title: "What is stored",
-    text: "Your name, your email, a protected form of your password that can't be turned back into the password, your uploaded documents, and your chats.",
+    text: "Your name, your email, a protected form of your password that can't be turned back into the password, the time of your last login, your uploaded documents, and your chats.",
   },
   {
     title: "Who can see it",
-    text: "Your documents and chats belong to your account, and other users can't open them. The person who runs this copy of Knowbase AI controls the computer and the database it is stored on.",
+    text: "Your documents and chats belong to your account, and other users can't open them. The administrator can see your name, your email, when you last logged in and how much you use the app, for example how many documents you have, but the app never shows them what is in your documents or chats. The person who runs this copy of Knowbase AI controls the computer and the database it is stored on.",
   },
   {
     title: "What is sent to an AI service",
-    text: "Documents are read and indexed on the computer that runs Knowbase AI. When answers are written with Google Gemini, your question, recent messages from the chat and the matching passages are sent to Google, and Google's terms apply to them. When answers are written with the local AI model, nothing is sent.",
+    text: "Documents are read and indexed on the computer that runs Knowbase AI. When answers are written with Google Gemini, your question, recent messages from the chat and the matching passages are sent to Google. On the free plan, Google may use them to improve its products, and people at Google may read them. So don't ask about documents with sensitive or personal information while Gemini is on. When answers are written with the local AI model, nothing is sent.",
   },
   {
     title: "Cookies",

@@ -41,3 +41,14 @@ export const uploadLimiter = rateLimit({
   legacyHeaders: false,
   handler: tooManyAttempts,
 });
+
+// Limits how many questions one user can ask, so a single
+// person can't use up the free Gemini limit for everyone.
+export const aiLimiter = rateLimit({
+  windowMs: FIFTEEN_MINUTES,
+  limit: 60,
+  keyGenerator: (req) => req.user.id,
+  standardHeaders: 'draft-8',
+  legacyHeaders: false,
+  handler: tooManyAttempts,
+});

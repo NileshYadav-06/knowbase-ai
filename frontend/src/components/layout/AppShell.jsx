@@ -1,5 +1,6 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { SidebarContent } from "@/components/layout/SidebarContent";
 import { Drawer } from "@/components/ui/Drawer";
@@ -11,6 +12,8 @@ import { Logo } from "@/components/ui/Logo";
 // the sidebar is always visible, and it gets wider on desktop (lg).
 export function AppShell({ children }) {
   const [menuIsOpen, setMenuIsOpen] = useState(false);
+  // The chat uses the full width and height, all other pages a centered column
+  const isChat = usePathname().startsWith("/chat");
 
   function closeMenu() {
     setMenuIsOpen(false);
@@ -50,8 +53,8 @@ export function AppShell({ children }) {
       </aside>
 
       {/* min-w-0 stops long text from pushing the page wider than the screen */}
-      <main id="content" tabIndex={-1} className="min-w-0 flex-1 px-4 py-6 outline-none sm:px-8 sm:py-10">
-        <div className="mx-auto max-w-4xl">{children}</div>
+      <main id="content" tabIndex={-1} className={`min-w-0 flex-1 outline-none ${isChat ? "" : "px-4 py-6 sm:px-8 sm:py-10"}`}>
+        {isChat ? children : <div className="mx-auto max-w-4xl">{children}</div>}
       </main>
     </div>
   );

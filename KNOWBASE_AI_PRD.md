@@ -112,7 +112,8 @@ The following are explicitly excluded from the MVP:
 -   Subscription plans, billing, and payments.
 -   Enterprise SSO.
 -   Native mobile applications.
--   Advanced analytics and admin dashboards.
+-   Advanced analytics and admin dashboards. (Amended 2026-12-19: a small
+    read-only admin page is included, see 7.14.)
 -   Fine-tuning or training custom models.
 -   Guaranteed support for very large documents or unlimited storage.
 
@@ -795,6 +796,19 @@ Deletion requirements:
 -   Handle partial deletion failures safely and report the actual
     outcome.
 -   Ensure deleted resources cannot be accessed through old URLs.
+
+### 7.14 Admin page (added 2026-12-19)
+
+**Priority:** P1, requested by the product owner
+
+-   One read-only page for the person who runs the app: system status,
+    usage numbers, reasons for failed documents, and accounts with their
+    last login, login state, and document, storage and question counts.
+    No IP addresses, locations or devices are stored.
+-   Document names, chat titles, questions and answers are never shown.
+-   Two roles: `USER` (default) and `ADMIN`. The role can only be given
+    with a command on the server, never through the website.
+-   Every admin API route checks the role on the server.
 
 ## 8. AI Behavior and Quality Requirements
 

@@ -11,6 +11,9 @@ const nextConfig = {
     // Next.js normally cuts requests at 10 MB, which would break bigger PDFs.
     // A bit more than the 20 MB upload limit; Express checks the real limit.
     proxyClientMaxBodySize: "25mb",
+    // Next.js normally gives up on a request after 30 seconds. The first answer
+    // of the local AI can take longer, because its model has to be loaded.
+    proxyTimeout: 180_000,
   },
 
   // The small "N" badge only exists during development.

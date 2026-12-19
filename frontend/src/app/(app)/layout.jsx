@@ -6,6 +6,7 @@ import { AppShell } from "@/components/layout/AppShell";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { Spinner } from "@/components/ui/Spinner";
 import { useAuth } from "@/lib/auth-context";
+import { ConversationsProvider } from "@/lib/conversations-context";
 
 // Wraps every page that needs a logged-in user.
 export default function AppLayout({ children }) {
@@ -40,5 +41,10 @@ export default function AppLayout({ children }) {
     );
   }
 
-  return <AppShell>{children}</AppShell>;
+  return (
+    // The key gives every user a fresh list, so chats never mix between accounts
+    <ConversationsProvider key={user.id}>
+      <AppShell>{children}</AppShell>
+    </ConversationsProvider>
+  );
 }

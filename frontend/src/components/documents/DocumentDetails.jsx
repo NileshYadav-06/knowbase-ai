@@ -66,8 +66,9 @@ export function DocumentDetails({ documentId, initialPage }) {
   return (
     <>
       <PageHeader title={document.name}>
+        {document.status === "ready" && <Button href={`/chat?document=${document.id}`}>Start a chat</Button>}
         {/* prefetch={false}: don't download the PDF before someone clicks */}
-        <Button href={`/api/documents/${document.id}/file`} target="_blank" prefetch={false}>
+        <Button href={`/api/documents/${document.id}/file`} target="_blank" prefetch={false} variant="secondary">
           Open PDF
         </Button>
         <DocumentActions

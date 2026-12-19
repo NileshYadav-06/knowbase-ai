@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { ConversationList } from "@/components/chat/ConversationList";
 import { Icon } from "@/components/ui/Icon";
 import { useToast } from "@/components/ui/Toast";
 import { useAuth } from "@/lib/auth-context";
@@ -13,6 +14,9 @@ const links = [
   { href: "/settings", label: "Settings", icon: "settings" },
 ];
 
+// Only added to the menu of an admin
+const adminLink = { href: "/admin", label: "Admin", icon: "shield" };
+
 // The menu itself. The desktop sidebar and the mobile drawer both show this,
 // so there is only one menu to maintain.
 // onNavigate lets the drawer close itself after a link is clicked.
@@ -20,6 +24,7 @@ export function SidebarContent({ onNavigate }) {
   const pathname = usePathname();
   const { user, logout } = useAuth();
   const showToast = useToast();
+  const visibleLinks = user.role === "ADMIN" ? [...links, adminLink] : links;
 
   async function handleLogout() {
     try {
@@ -34,7 +39,7 @@ export function SidebarContent({ onNavigate }) {
     <>
       <nav aria-label="Main" className="flex-1 overflow-y-auto px-3 py-2">
         <ul className="space-y-1">
-          {links.map((link) => {
+          {visibleLinks.map((link) => {
             // /documents/123 also belongs to "Documents"
             const isCurrent =
               pathname === link.href || (link.href === "/documents" && pathname.startsWith("/documents/"));
@@ -55,6 +60,7 @@ export function SidebarContent({ onNavigate }) {
             );
           })}
         </ul>
+        <ConversationList onNavigate={onNavigate} />
       </nav>
 
       <div className="border-t border-border p-3">

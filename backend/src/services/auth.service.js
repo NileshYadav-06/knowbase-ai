@@ -11,7 +11,7 @@ export const SESSION_LENGTH_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
 
 // The only user fields we ever send to the browser.
 // passwordHash is left out on purpose.
-const publicUserFields = { id: true, name: true, email: true, cloudAiEnabled: true };
+const publicUserFields = { id: true, name: true, email: true, role: true, cloudAiEnabled: true };
 
 // Used when the email is unknown, see loginUser below
 const dummyHash = await bcrypt.hash(randomBytes(16).toString('hex'), BCRYPT_COST);
@@ -47,7 +47,23 @@ export async function loginUser({ email, password }) {
     throw new AppError(401, 'INVALID_CREDENTIALS', 'Email or password is incorrect.');
   }
 
-  return { id: user.id, name: user.name, email: user.email, cloudAiEnabled: user.cloudAiEnabled };
+  return {
+    id: user.id,
+    name: user.name,
+    email: user.email,
+    role: user.role,
+    cloudAiEnabled: user.cloudAiEnabled,
+  };
+}
+
+// Also logs the account out everywhere, so someone who knew
+// the old password can't stay logged in.
+export async function setPassword(userId, password) {
+  const passwordHash = await bcrypt.hash(password, BCRYPT_COST);
+  await prisma.$transaction([
+    prisma.user.update({ where: { id: userId }, data: { passwordHash } }),
+    prisma.session.deleteMany({ where: { userId } }),
+  ]);
 }
 
 // The token is long and random, so a fast hash is fine here.
@@ -69,6 +85,7 @@ export async function createSession(userId) {
       expiresAt: new Date(Date.now() + SESSION_LENGTH_MS),
     },
   });
+  await prisma.user.update({ where: { id: userId }, data: { lastLoginAt: new Date() } });
   return token;
 }
 

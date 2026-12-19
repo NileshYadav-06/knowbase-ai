@@ -13,6 +13,11 @@ export function embedDocumentTexts(texts) {
   return requestEmbeddings(texts.map((text) => `search_document: ${text}`));
 }
 
+export async function embedQuestion(question) {
+  const [embedding] = await requestEmbeddings([`search_query: ${question}`]);
+  return embedding;
+}
+
 async function requestEmbeddings(input) {
   let response;
   try {

@@ -126,7 +126,6 @@ Tasks:
 - T7.1 Retrieval service (owner + ready + scope filters, threshold, deduplication).
 - T7.2 RAG prompt builder (compact, injection-resistant, `[S#]` labels).
 - T7.3 Answer service: Gemini via `fetch`, Ollama fallback, timeouts, output token cap.
-  Note: Next.js stops forwarded requests after 30 seconds by default, but the first local answer can take longer. Raise `experimental.proxyTimeout` in `next.config.mjs`.
 - T7.4 Citation validation and persistence; not-found path with no LLM call.
 - T7.5 Conversation and message endpoints; automatic title; AI rate limit.
 - T7.6 Tests: cross-user retrieval blocked, fabricated citation labels stripped, quota error falls back to Ollama.
@@ -140,6 +139,7 @@ Tasks:
 - T8.1 Chat layout: conversation list, messages, composer, scope selector.
 - T8.2 Citations: expandable excerpts, open document at the cited page.
 - T8.3 Provider label per answer, copy, rename, delete, loading/error/retry states.
+- T8.5 Notice in the chat that Gemini's free plan may use and review what is sent, before the first question.
 - T8.4 Mobile source drawer.
 
 Completion criteria:

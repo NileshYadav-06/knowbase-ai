@@ -4,9 +4,9 @@
 
 **Overall Status:** In Progress
 
-**Current Phase:** Phase 7 — Semantic Search, RAG and Chat API (not started)
+**Current Phase:** Phase 9 — Dashboard Data, Settings and Account (not started)
 
-**Current Task:** Phase 6 finished; waiting for approval to start Phase 7 (needs a free Gemini API key).
+**Current Task:** Phase 8 finished; waiting for approval to start Phase 9.
 
 **Last Updated:** 2026-12-19
 
@@ -21,8 +21,8 @@
 | 4 | App Shell and Landing Page | Completed |
 | 5 | PDF Upload and Management | Completed |
 | 6 | PDF Processing and Embeddings | Completed |
-| 7 | Semantic Search, RAG and Chat API | Not Started |
-| 8 | AI Chat Workspace | Not Started |
+| 7 | Semantic Search, RAG and Chat API | Completed |
+| 8 | AI Chat Workspace | Completed |
 | 9 | Dashboard Data, Settings and Account | Not Started |
 | 10 | Testing and Security | Not Started |
 | 11 | Portfolio Readiness | Not Started |
@@ -36,7 +36,7 @@ Status options:
 ## 3. Current Work
 
 ### Current Objective
-Find the right chunks for a question and write answers with sources (Phase 7).
+Dashboard numbers, settings, password change and account deletion (Phase 9).
 
 ### Completed Tasks
 - [x] PRD reviewed.
@@ -52,7 +52,7 @@ Find the right chunks for a question and write answers with sources (Phase 7).
 - [x] T0.1 Visual Studio 2022 Build Tools (C++).
 - [x] T0.2 PostgreSQL 18.7 + pgvector 1.0.0 in WSL2 Ubuntu 24.04 (official packages).
 - [x] T0.3 Ollama 0.40.22; nomic-embed-text (768 dims) and qwen2.5:3b (~72 tokens/s warm, fully on GPU, first load ~29 s).
-- T0.4 Gemini API key (user creates it; needed only in Phase 7).
+- [x] T0.4 Gemini API key added to `backend/.env` by the user.
 - [x] T0.5 `knowbase` user (not superuser) and database created; vector search verified from Windows.
 
 ## 4. Completed Features
@@ -65,6 +65,9 @@ Find the right chunks for a question and write answers with sources (Phase 7).
 | Phase 4 app shell and landing page (landing page with working source example, privacy page, sidebar, mobile menu, shared components) | 2026-12-19 | Checked in the browser at 375, 768 and 1280 px, with the keyboard, and with the backend stopped. Documents and chat pages are empty until Phases 5 and 8 |
 | Phase 5 documents (upload by choosing or dropping, private storage, library with search, filter, sort and pages, details page, open, rename, delete) | 2026-12-19 | 29 automated tests pass; checked in the browser. Documents stay "Processing" until Phase 6. "Start chat" for one document comes with the chat (Phases 7 and 8) |
 | Phase 6 processing (page text, chunks, local embeddings, background worker, retry, live status, page preview) | 2026-12-19 | 40 automated tests pass on a separate test database. A 1,000-page PDF took 52 s in the background |
+| Phase 7 answers (search by meaning, Gemini with Ollama as backup, checked citations, chat API) | 2026-12-19 | 59 automated tests pass. Also tried with both real AIs on 11 questions and 3 PDFs. No chat screen yet (Phase 8) |
+| Phase 8 chat (new chat with document choice, chat history in the sidebar, answers with clickable sources, source panel with the marked sentence, copy, rename, delete, try again, Gemini notice) | 2026-12-19 | Checked in the browser on desktop and phone with Gemini and the local AI, including a lost connection, an unanswered question and a deleted document |
+| Small read-only admin page (status, numbers, failure reasons, accounts with last login) with an `ADMIN` role | 2026-12-19 | Requested after Phase 8. 67 automated tests pass. Admin role only through `npm run make-admin`; forgotten passwords through `npm run set-password` |
 
 Only list features that are implemented and verified.
 
@@ -79,6 +82,8 @@ Only list features that are implemented and verified.
 | B5 | Footer has no Contact link until `NEXT_PUBLIC_CONTACT_EMAIL` is set in `frontend/.env.local` | Low | Open | The user decides which address may be public (PRD 7.1 asks for a contact link) |
 | B6 | Text in Hindi and similar scripts loses some letters when it is read from a PDF | Medium | Known limitation | Comes from how PDFs store these scripts. The embedding model is also made for English |
 | B7 | Very dense text (long number tables, Chinese) can be longer than the 2,048 tokens the embedding model reads, so the end of such a chunk is not searchable | Low | Known limitation | A smaller `CHUNK_SIZE` helps. Normal English chunks use about 630 tokens |
+| B8 | The small local model sometimes writes clumsy sentences or repeats a detail wrongly | Medium | Known limitation | Its sources are always real, so answers can be checked. Gemini is clearly better |
+| B9 | The first local answer after a break can take about a minute | Low | Known limitation | Ollama has to load the model. The time limit for requests is 3 minutes |
 
 Severity:
 - Critical
@@ -113,6 +118,10 @@ Severity:
 | 2026-12-19 | Document names sorted with the `und-x-icu` collation (second migration) | Otherwise "Zebra" would come before "apple" |
 | 2026-12-19 | Tests use their own database (`<name>_test`), created automatically, and run one file at a time | The background worker and the tests would otherwise take each other's documents; real data is never touched |
 | 2026-12-19 | The worker pauses after every PDF page | Without it a 1,000-page PDF froze all requests for 1.3 s (now 0.1 s) |
+| 2026-12-19 | Gemini model: `gemini-3.5-flash-lite` | Correct in all tries and about 1 s; the larger free models were overloaded. Can be changed in `.env` |
+| 2026-12-19 | Exact search in the user's own chunks instead of the shared HNSW index | The index returned 0 of 3 chunks for a small library. The index still exists but is unused; decide in Phase 10 whether to remove it |
+| 2026-12-19 | An answer without a real source is shown as "not found" | Trust over fluency (PRD 2.1) |
+| 2026-12-19 | Two roles (`USER`, `ADMIN`) and an admin page without any user content (PRD 7.14) | The owner needs to see how the app is doing; private documents stay private |
 
 Record significant approved changes to the technology stack or architecture.
 
@@ -120,12 +129,12 @@ Record significant approved changes to the technology stack or architecture.
 
 | Area | Status | Notes |
 |---|---|---|
-| Frontend | Partially Tested | Login flow, landing page, sidebar, mobile menu, keyboard focus, server-down messages; no sideways scroll at 375 px. No automated frontend tests |
+| Frontend | Partially Tested | Login flow, landing page, sidebar, documents, page preview, chat and sources, failure cases; no sideways scroll at 375 px. No automated frontend tests |
 | Backend | Partially Tested | Health, errors, security headers, uploads (wrong, fake, empty, oversized, unsafe names), ownership of every document route, failed deletion |
 | Database | Tested | Unique rules, cascades, SET NULL on citations, wrong vector size, owner-filtered vector search |
 | Authentication | Tested | Duplicate and simultaneous sign-ups, wrong login, logout, expired and fake sessions, other-website requests, 10-attempt lock |
 | PDF Processing | Tested | Page numbers, empty pages, scanned, damaged and protected PDFs, Ollama failing halfway, missing model, retry without duplicates, interrupted work, deletion during processing |
-| RAG Pipeline | Not Tested | — |
+| RAG Pipeline | Tested | Ownership, scope, invented citations, fallback cases, both AIs down, double click, deleted documents. Small evaluation with real AIs: fact, other words, follow-up, several passages, two documents, wrong assumption, not in files, hidden commands in a PDF. The full evaluation set is T10.2 |
 | Security | Not Tested | — |
 
 ## 8. Blockers
@@ -137,7 +146,7 @@ Currently:
 
 ## 9. Next Actions
 
-1. Start Phase 7: vector search, prompt, Gemini with Ollama fallback, citation checks, chat API.
+1. Start Phase 9: real numbers on the dashboard, profile and AI settings, password change, account deletion.
 
 ## 10. Update Rules for Claude
 

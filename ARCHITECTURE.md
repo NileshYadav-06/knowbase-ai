@@ -59,7 +59,8 @@ knowbase-ai/
 │       ├── config/env.js
 │       ├── routes/  controllers/  middleware/  schemas/
 │       ├── services/    auth, document, storage, processing, pdf, chunking,
-│       │                embedding, retrieval, chat, ai/{gemini,ollama,answer}.js
+│       │                embedding, retrieval, conversation, chat, citation,
+│       │                ai/{gemini,ollama,answer}.js
 │       ├── jobs/processing.worker.js
 │       ├── prompts/rag.prompt.js
 │       └── lib/         prisma.js, errors.js
@@ -79,11 +80,19 @@ Layering: route → controller (HTTP only) → service (business logic, uses Pri
 - **Type and evidence color:** Instrument Sans for the app, Source Serif 4 only for text that comes from a document. The yellow `evidence` color is used only to mark source text.
 - **Responsive:** mobile-first. The sidebar becomes a drawer on mobile; the chat source panel becomes an expandable section.
 
+How the chat page works:
+- `NewChat` creates the chat and hands the first question to `ChatThread` through `conversations-context.jsx`, so the chat opens immediately.
+- `ChatThread` keeps saved messages and one open question. After an error "Try again" first checks whether the answer was saved after all, so a question is never asked twice.
+- `SourcePanel` shows the cited page with the sentence marked: next to the chat from 1024 px, in a drawer below that.
+- `AnswerText` turns simple Markdown into React elements. No HTML from the AI is ever inserted.
+- `GET /settings/ai` tells the browser which AI answers, for the notice above the first question.
+
 ## 5. Backend Architecture
 
 | Module | Responsibility |
 |---|---|
 | `middleware/requireAuth` | Reads cookie → hashes token → loads session + user → `req.user` |
+| `middleware/requireAdmin` | Runs after `requireAuth`; answers 403 unless the role in the database is `ADMIN` |
 | `middleware/validate` | Validates body/query/params with zod schemas |
 | `middleware/upload` | Multer: writes to `storage/temp`, 20 MB limit, first check of name and type. `services/storage` then checks the `%PDF-` signature and moves the file |
 | `middleware/checkOrigin` | Rejects data-changing requests that do not come from our frontend (CSRF) |
@@ -118,6 +127,8 @@ erDiagram
         string email UK "lowercased"
         string name
         string passwordHash
+        enum role "USER|ADMIN, default USER"
+        datetime lastLoginAt "nullable"
         boolean cloudAiEnabled "default true"
         datetime createdAt
     }
@@ -219,6 +230,9 @@ Base path `/api`. All routes except auth/register/login and health require a ses
 | DELETE | `/conversations/:id` | Delete with messages |
 | POST | `/conversations/:id/messages` | Ask a question → answer + citations |
 | GET | `/settings/ai` | Provider status (Gemini configured? Ollama reachable?) |
+| GET | `/admin/status` | Database, Ollama and Gemini status (admin only) |
+| GET | `/admin/overview` | Usage numbers without any content (admin only) |
+| GET | `/admin/accounts` | Accounts with last login, login state and counts (admin only) |
 | POST | `/settings/ai/test` | Test provider connection |
 
 Success response: the resource JSON. Error response (all endpoints):
@@ -282,6 +296,13 @@ flowchart TD
     N --> O[Return answer + citations]
 ```
 
+How the parts work (verified in Phase 7):
+- **Search:** first selects the chunks the user may search, then compares all of them exactly. The shared HNSW index is not used, because it picks the closest chunks of all users first: in a test a small library found 0 of 3 chunks. The exact search took about 0.1 s with 10,000 chunks.
+- **Two answer styles:** Gemini writes `[S1]` labels into its text. The small local model fills in a JSON form (`answer`, `sources`), which was clearly more reliable.
+- **Citations:** invented labels are removed and the rest is numbered in reading order. An answer without any real source is replaced by the "not found" reply.
+- **Excerpts:** the sentence of the chunk that shares the most words with the statement. It is worked out when a chat is opened, never stored.
+- **Trying again:** sending the same unanswered question again does not save it twice. A second question during an answer gets 409.
+
 Token efficiency (protects the Gemini free quota):
 - Skip the LLM entirely when no chunk passes the relevance threshold.
 - Send at most k chunks (start: 5) and the last 4 messages, trimmed.
@@ -300,6 +321,7 @@ Prompt safety:
 - **Logout:** delete the session row and clear the cookie.
 - **Password change:** requires the current password; other sessions are deleted.
 - **Ownership:** every service query includes `userId: req.user.id`. Client-supplied user IDs are never used.
+- **Admin role:** set only with `npm run make-admin` on the server. Admins see counts and account details. The ownership checks apply to them too, so they can't open other people's documents or chats.
 
 ## 11. File Storage
 

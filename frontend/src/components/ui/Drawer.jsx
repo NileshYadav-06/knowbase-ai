@@ -3,8 +3,15 @@
 import { Icon } from "@/components/ui/Icon";
 import { useDialog } from "@/components/ui/useDialog";
 
-// A panel that slides over the page from the left, used for mobile menus.
-export function Drawer({ open, onClose, label, children }) {
+const sides = {
+  // For menus
+  left: "w-72 max-w-[85vw]",
+  // For content that needs room to read
+  right: "ml-auto w-full max-w-lg",
+};
+
+// A panel over the page, at the left or right edge of the screen.
+export function Drawer({ open, onClose, label, side = "left", children }) {
   const dialogRef = useDialog(open);
 
   function handleClick(event) {
@@ -21,14 +28,14 @@ export function Drawer({ open, onClose, label, children }) {
       aria-label={label}
       onClose={onClose}
       onClick={handleClick}
-      className="m-0 h-dvh max-h-none w-72 max-w-[85vw] bg-surface text-foreground shadow-popover backdrop:bg-foreground/40"
+      className={`m-0 h-dvh max-h-none bg-surface text-foreground shadow-popover backdrop:bg-foreground/40 ${sides[side]}`}
     >
       <div className="flex h-full flex-col">
         <div className="flex justify-end px-2 pt-2">
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close menu"
+            aria-label={`Close ${label.toLowerCase()}`}
             className="flex size-11 items-center justify-center rounded-sm hover:bg-primary-soft"
           >
             <Icon name="close" />

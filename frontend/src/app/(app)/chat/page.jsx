@@ -1,18 +1,14 @@
-import { PageHeader } from "@/components/layout/PageHeader";
-import { EmptyState } from "@/components/ui/EmptyState";
+import { NewChat } from "@/components/chat/NewChat";
 
 export const metadata = { title: "New chat" };
 
-// Phase 8 adds the chat here.
-export default function ChatPage() {
+// /chat?document=<id> starts with that document already chosen
+export default async function NewChatPage({ searchParams }) {
+  const { document } = await searchParams;
   return (
-    <>
-      <PageHeader title="New chat" />
-      <EmptyState
-        icon="chat"
-        title="A chat needs a document"
-        text="Chat is still being built. You will choose one document or all of them, ask a question, and get an answer with its sources."
-      />
-    </>
+    <div className="px-4 py-6 sm:px-8 sm:py-10">
+      {/* The key makes "New chat" in the sidebar start over with no document chosen */}
+      <NewChat key={document ?? "all"} initialDocumentId={document} />
+    </div>
   );
 }

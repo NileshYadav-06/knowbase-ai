@@ -12,6 +12,13 @@ function readPositiveNumber(name, defaultValue) {
   return value;
 }
 
+// How similar a passage must be to the question, from 0 to 1.
+// Passages below this value are never shown to the AI.
+const minSimilarity = Number(process.env.MIN_SIMILARITY || 0.5);
+if (!(minSimilarity >= 0 && minSimilarity <= 1)) {
+  throw new Error('MIN_SIMILARITY must be a number from 0 to 1');
+}
+
 // The address of the Next.js app. Only requests from this origin
 // are allowed to change data (see middleware/checkOrigin.js).
 const frontendOrigin = process.env.FRONTEND_ORIGIN || 'http://localhost:3000';
@@ -45,4 +52,14 @@ export const env = {
   embeddingModel: process.env.EMBEDDING_MODEL || 'nomic-embed-text',
   chunkSize,
   chunkOverlap,
+  retrievalCount: readPositiveNumber('RETRIEVAL_COUNT', 5),
+  minSimilarity,
+  historyCount: readPositiveNumber('HISTORY_COUNT', 4),
+  maxAnswerTokens: readPositiveNumber('MAX_ANSWER_TOKENS', 800),
+  chatModel: process.env.CHAT_MODEL || 'qwen2.5:3b',
+  // Without a key the app simply uses the local AI
+  geminiApiKey: process.env.GEMINI_API_KEY || '',
+  geminiUrl: process.env.GEMINI_URL || 'https://generativelanguage.googleapis.com',
+  geminiModel: process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite',
+  geminiThinking: process.env.GEMINI_THINKING || 'minimal',
 };
