@@ -47,6 +47,11 @@ export async function deleteFile(storageKey) {
   await rm(path.join(uploadsFolder, storageKey), { force: true });
 }
 
+// Used when an account is deleted. The id comes from our database, never from a request.
+export async function deleteUserFolder(userId) {
+  await rm(path.join(uploadsFolder, userId), { recursive: true, force: true });
+}
+
 export async function deleteTempFile(tempPath) {
   await rm(tempPath, { force: true });
 }

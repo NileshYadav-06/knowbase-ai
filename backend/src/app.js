@@ -6,9 +6,11 @@ import { notFound, errorHandler } from './middleware/errorHandler.js';
 import adminRoutes from './routes/admin.routes.js';
 import authRoutes from './routes/auth.routes.js';
 import conversationRoutes from './routes/conversation.routes.js';
+import dashboardRoutes from './routes/dashboard.routes.js';
 import documentRoutes from './routes/document.routes.js';
 import healthRoutes from './routes/health.routes.js';
 import settingsRoutes from './routes/settings.routes.js';
+import userRoutes from './routes/user.routes.js';
 
 // Builds the Express app without starting it.
 // Keeping this separate from server.js lets tests use the app directly.
@@ -44,6 +46,8 @@ export function createApp() {
   // All API routes live under /api
   app.use('/api/health', healthRoutes);
   app.use('/api/auth', authRoutes);
+  app.use('/api/users', userRoutes);
+  app.use('/api/dashboard', dashboardRoutes);
   app.use('/api/documents', documentRoutes);
   app.use('/api/conversations', conversationRoutes);
   app.use('/api/settings', settingsRoutes);

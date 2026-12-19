@@ -40,9 +40,10 @@ export function SidebarContent({ onNavigate }) {
       <nav aria-label="Main" className="flex-1 overflow-y-auto px-3 py-2">
         <ul className="space-y-1">
           {visibleLinks.map((link) => {
-            // /documents/123 also belongs to "Documents"
+            // /documents/123 also belongs to "Documents". But /chat/123 is an
+            // old chat and not "New chat".
             const isCurrent =
-              pathname === link.href || (link.href === "/documents" && pathname.startsWith("/documents/"));
+              pathname === link.href || (link.href !== "/chat" && pathname.startsWith(`${link.href}/`));
             return (
               <li key={link.href}>
                 <Link

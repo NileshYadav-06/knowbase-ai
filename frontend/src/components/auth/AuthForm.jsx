@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { TextField } from "@/components/ui/TextField";
 
-// The shared form behind the login and register pages.
+// The shared form behind login, register and changing the password.
 // "fields" lists the inputs to show, "onSubmit" receives the typed values.
 export function AuthForm({ fields, submitLabel, busyLabel, onSubmit }) {
   const [error, setError] = useState(null);

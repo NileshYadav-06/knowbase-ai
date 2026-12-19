@@ -2,10 +2,13 @@
 // A small fake Ollama is used, so we can make it fail exactly when we want.
 import { after, before, beforeEach, test } from 'node:test';
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { mkdtempSync } from 'node:fs';
 import { rm } from 'node:fs/promises';
 import http from 'node:http';
+import { setTimeout as wait } from 'node:timers/promises';
+import { deflateSync } from 'node:zlib';
 import os from 'node:os';
 import path from 'node:path';
 import request from 'supertest';
@@ -36,6 +39,7 @@ await new Promise((resolve) => fakeOllama.listen(0, resolve));
 const storageFolder = mkdtempSync(path.join(os.tmpdir(), 'knowbase-test-'));
 process.env.STORAGE_FOLDER = storageFolder;
 process.env.OLLAMA_URL = `http://localhost:${fakeOllama.address().port}`;
+process.env.MAX_PDF_SECONDS = '4';
 process.env.CHUNK_SIZE = '200';
 process.env.CHUNK_OVERLAP = '40';
 
@@ -175,6 +179,57 @@ test('scanned, damaged and protected PDFs fail with a clear reason', async () =>
     assert.equal((await getChunks(id)).length, 0);
   }
   assert.equal(receivedTexts.length, 0);
+});
+
+test('PDFs can be read no matter with which options Node was started', () => {
+  // --input-type is an option that threads refuse. The variable is what
+  // --watch (npm run dev) sets: Node then sends extra messages from threads.
+  const code = `
+    import { extractPages } from './src/services/pdf.service.js';
+    import { makePdf } from './tests/helpers/makePdf.js';
+    console.log(JSON.stringify(await extractPages(makePdf([['Hello'], ['World']]))));`;
+  const result = spawnSync(process.execPath, ['--input-type=module', '-e', code], {
+    encoding: 'utf8',
+    env: { ...process.env, WATCH_REPORT_DEPENDENCIES: '1' },
+  });
+
+  assert.equal(result.stdout.trim(), '["Hello","World"]', result.stderr);
+});
+
+test('a PDF bomb is stopped, and the server keeps answering meanwhile', async () => {
+  // 60 MB of text commands that fit into a file of about 150 KB
+  const commands = deflateSync(`BT /F1 12 Tf 72 700 Td\n${'(abcdefgh) Tj T*\n'.repeat(3_500_000)}ET`, { level: 9 });
+  const [start, end] = makePdf([['PLACEHOLDER']]).toString('latin1').split(/<< \/Length \d+ >>\nstream\n[^]*?\nendstream/);
+  const bomb = Buffer.concat([
+    Buffer.from(`${start}<< /Length ${commands.length} /Filter /FlateDecode >>\nstream\n`, 'latin1'),
+    commands,
+    Buffer.from(`\nendstream${end}`, 'latin1'),
+  ]);
+  assert.ok(bomb.length < 1024 * 1024);
+
+  const id = await upload(bomb);
+  const work = processNextDocument();
+
+  // While the PDF is being read, other requests get their answer quickly
+  let slowest = 0;
+  let isDone = false;
+  work.then(() => (isDone = true));
+  while (!isDone) {
+    const startTime = performance.now();
+    assert.equal((await send(anna, 'get', `/${id}`)).status, 200);
+    slowest = Math.max(slowest, performance.now() - startTime);
+    await wait(50);
+  }
+  assert.ok(slowest < 1000, `the slowest answer took ${slowest} ms`);
+
+  const document = await getDocument(id);
+  assert.equal(document.status, 'failed');
+  assert.match(document.errorMessage, /too complex/);
+
+  // The next document works normally
+  const next = await upload(makePdf([['Still alive']]));
+  await processNextDocument();
+  assert.equal((await getDocument(next)).status, 'ready');
 });
 
 test('when Ollama stops halfway, nothing half-finished stays, and retry works', async () => {

@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "setup": "prisma migrate deploy && prisma generate",
     "dev": "node --watch --env-file-if-exists=.env src/server.js",
     "start": "node --env-file-if-exists=.env src/server.js",
     "pretest": "node --env-file-if-exists=.env tests/setup/prepareTestDatabase.js",
@@ -12,7 +13,9 @@
     "db:stop": "wsl --terminate Ubuntu-24.04",
     "db:migrate": "prisma migrate dev",
     "make-admin": "node --env-file-if-exists=.env scripts/makeAdmin.js",
-    "set-password": "node --env-file-if-exists=.env scripts/setPassword.js"
+    "set-password": "node --env-file-if-exists=.env scripts/setPassword.js",
+    "preevaluate": "node --env-file-if-exists=.env tests/setup/prepareTestDatabase.js",
+    "evaluate": "node --env-file-if-exists=.env --import ./tests/setup/useTestDatabase.js evaluation/run.js"
   },
   "engines": {
     "node": ">=22.18.0"

@@ -29,8 +29,8 @@ export function GeminiNotice() {
     <p className="text-sm text-muted">
       Google Gemini writes the answers. Google may use and read what is sent, so don&apos;t ask about private
       documents.{" "}
-      <Link href="/privacy" className="rounded-sm font-medium text-primary hover:text-primary-hover">
-        What is sent?
+      <Link href="/settings" className="rounded-sm font-medium text-primary hover:text-primary-hover">
+        Use only the local AI
       </Link>
     </p>
   );

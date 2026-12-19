@@ -1,14 +1,15 @@
-import { PageHeader } from "@/components/layout/PageHeader";
-import { ProfileDetails } from "@/components/settings/ProfileDetails";
+import { AiChoice } from "@/components/settings/AiChoice";
+import { ProfileForm } from "@/components/settings/ProfileForm";
+import { SystemStatus } from "@/components/settings/SystemStatus";
 
 export const metadata = { title: "Settings" };
 
-// Phase 9 adds editing, AI settings, password change and account deletion.
 export default function SettingsPage() {
   return (
     <>
-      <PageHeader title="Settings" />
-      <ProfileDetails />
+      <ProfileForm />
+      <AiChoice />
+      <SystemStatus title="Is the AI working?" path="/settings/ai/status" />
     </>
   );
 }

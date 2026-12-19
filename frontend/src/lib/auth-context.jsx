@@ -59,13 +59,23 @@ export function AuthProvider({ children }) {
     setUser(null);
   }
 
+  // After the user changed their own name or settings
+  function updateUser(changedUser) {
+    setUser(changedUser);
+  }
+
+  // After the account was deleted: there is nothing left to log out from
+  function forgetUser() {
+    setUser(null);
+  }
+
   function retry() {
     setStatus("loading");
     loadUser();
   }
 
   return (
-    <AuthContext.Provider value={{ user, status, login, register, logout, retry }}>
+    <AuthContext.Provider value={{ user, status, login, register, logout, updateUser, forgetUser, retry }}>
       {children}
     </AuthContext.Provider>
   );

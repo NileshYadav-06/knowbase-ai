@@ -43,6 +43,11 @@ export function uploadPdf(req, res, next) {
       }
       return next(new AppError(400, 'INVALID_UPLOAD', 'Please upload one PDF file at a time.'));
     }
+    if (err && !err.code) {
+      // Errors without a code come from reading a broken or cut-off request.
+      // Our own errors and problems with the disk do have a code.
+      return next(new AppError(400, 'INVALID_UPLOAD', 'The upload was not complete. Please try again.'));
+    }
     if (err) {
       return next(err);
     }

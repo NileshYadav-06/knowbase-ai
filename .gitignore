@@ -22,3 +22,6 @@ coverage/
 .DS_Store
 Thumbs.db
 .vscode/
+
+# Private notes for the owner
+INTERVIEW_NOTES.md

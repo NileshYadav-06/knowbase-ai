@@ -323,6 +323,26 @@ test('a double click gives one answer', async () => {
   assert.equal((await send(anna, 'get', `/${id}`)).body.conversation.messages.length, 2);
 });
 
+test('a follow-up is searched together with the question before it', async () => {
+  const id = await startChat(anna);
+  geminiReply = geminiSays('24 days. [S1]');
+  await ask(anna, id, 'How much leave do I get?');
+
+  // This text alone doesn't say what it is about
+  await ask(anna, id, 'And is that per year?');
+  assert.match(lastPrompt(), /document="Handbook" page="13"/);
+
+  // A new topic is still found, although the old one is searched too
+  await ask(anna, id, 'When is my laptop replaced?');
+  assert.match(lastPrompt(), /<source id="S1" document="Equipment"/);
+});
+
+test('a double question is searched in two parts', async () => {
+  await ask(anna, await startChat(anna), 'How much leave do I get, and when is my laptop replaced?');
+  assert.match(lastPrompt(), /document="Handbook"/);
+  assert.match(lastPrompt(), /document="Equipment"/);
+});
+
 test('the last 4 messages are sent along, without their old labels', async () => {
   const id = await startChat(anna);
   for (const number of [1, 2, 3]) {

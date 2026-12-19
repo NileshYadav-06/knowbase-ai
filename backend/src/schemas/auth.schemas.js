@@ -11,6 +11,14 @@ const email = z
   .max(254, 'This email is too long')
   .pipe(z.email('Enter a valid email address'));
 
+export const personName = z
+  .string('Enter your name')
+  .trim()
+  .min(1, 'Enter your name')
+  .max(100, 'Use at most 100 characters')
+  // No invisible control characters (PostgreSQL can't store some of them)
+  .regex(/^\P{Cc}*$/u, 'Your name contains characters that are not allowed');
+
 export const newPassword = z
   .string('Enter a password')
   .min(8, 'Use at least 8 characters')
@@ -20,13 +28,7 @@ export const newPassword = z
 
 export const registerSchema = z
   .object({
-    name: z
-      .string('Enter your name')
-      .trim()
-      .min(1, 'Enter your name')
-      .max(100, 'Use at most 100 characters')
-      // No invisible control characters (PostgreSQL can't store some of them)
-      .regex(/^\P{Cc}*$/u, 'Your name contains characters that are not allowed'),
+    name: personName,
     email,
     password: newPassword,
     confirmPassword: z.string('Enter your password again'),

@@ -50,6 +50,7 @@ export const env = {
   maxUploadMb: readPositiveNumber('MAX_UPLOAD_MB', 20),
   ollamaUrl: process.env.OLLAMA_URL || 'http://localhost:11434',
   embeddingModel: process.env.EMBEDDING_MODEL || 'nomic-embed-text',
+  maxPdfSeconds: readPositiveNumber('MAX_PDF_SECONDS', 60),
   chunkSize,
   chunkOverlap,
   retrievalCount: readPositiveNumber('RETRIEVAL_COUNT', 5),

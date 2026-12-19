@@ -5,7 +5,7 @@ import { AppError } from '../lib/errors.js';
 import { prisma } from '../lib/prisma.js';
 import { buildPrompt } from '../prompts/rag.prompt.js';
 import { generateAnswer } from './ai/answer.js';
-import { checkCitations } from './citation.service.js';
+import { checkCitations, correctLabels } from './citation.service.js';
 import { conversationNotFound, DEFAULT_TITLE, messageFields, toPublicMessage } from './conversation.service.js';
 import { findRelevantChunks } from './retrieval.service.js';
 
@@ -36,7 +36,8 @@ export async function askQuestion(user, conversationId, question) {
     // Save the question first. If the AI fails, the user doesn't have to type it again.
     const questionMessage = await saveQuestion(conversation, question);
 
-    const chunks = await findRelevantChunks(user.id, conversation.documentId, question);
+    const previousQuestion = history.findLast((message) => message.role === 'USER')?.content;
+    const chunks = await findRelevantChunks(user.id, conversation.documentId, question, previousQuestion);
     const answer = await createAnswer({ question, chunks, history, allowCloud: user.cloudAiEnabled });
     const answerMessage = await saveAnswer(conversationId, answer);
 
@@ -121,7 +122,9 @@ async function createAnswer({ question, chunks, history, allowCloud }) {
 
   const prompt = buildPrompt({ question, chunks, history });
   const { text: rawText, provider, model } = await generateAnswer(prompt, allowCloud);
-  const { text, sources } = checkCitations(rawText, chunks);
+  // The small local model often names the wrong source, so we check every sentence
+  const citedText = provider === 'ollama' ? correctLabels(rawText, chunks) : rawText;
+  const { text, sources } = checkCitations(citedText, chunks);
 
   // No real source means nobody can check the answer. That includes the
   // NOT_FOUND reply. We are honest about it instead of showing a guess.

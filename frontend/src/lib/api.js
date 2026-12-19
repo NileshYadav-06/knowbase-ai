@@ -92,6 +92,6 @@ export const api = {
   get: (path) => sendRequest("GET", path),
   post: (path, body) => sendRequest("POST", path, body),
   patch: (path, body) => sendRequest("PATCH", path, body),
-  delete: (path) => sendRequest("DELETE", path),
+  delete: (path, body) => sendRequest("DELETE", path, body),
   uploadFile,
 };

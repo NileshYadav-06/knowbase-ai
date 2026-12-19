@@ -11,7 +11,7 @@ export const SESSION_LENGTH_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
 
 // The only user fields we ever send to the browser.
 // passwordHash is left out on purpose.
-const publicUserFields = { id: true, name: true, email: true, role: true, cloudAiEnabled: true };
+export const publicUserFields = { id: true, name: true, email: true, role: true, cloudAiEnabled: true };
 
 // Used when the email is unknown, see loginUser below
 const dummyHash = await bcrypt.hash(randomBytes(16).toString('hex'), BCRYPT_COST);
@@ -56,13 +56,21 @@ export async function loginUser({ email, password }) {
   };
 }
 
+export async function isCorrectPassword(userId, password) {
+  const user = await prisma.user.findUnique({ where: { id: userId }, select: { passwordHash: true } });
+  return user !== null && bcrypt.compare(password, user.passwordHash);
+}
+
 // Also logs the account out everywhere, so someone who knew
-// the old password can't stay logged in.
-export async function setPassword(userId, password) {
+// the old password can't stay logged in. Only the session of
+// "tokenToKeep" survives, if there is one.
+export async function setPassword(userId, password, tokenToKeep) {
   const passwordHash = await bcrypt.hash(password, BCRYPT_COST);
   await prisma.$transaction([
     prisma.user.update({ where: { id: userId }, data: { passwordHash } }),
-    prisma.session.deleteMany({ where: { userId } }),
+    prisma.session.deleteMany({
+      where: { userId, tokenHash: { not: tokenToKeep ? hashToken(tokenToKeep) : '' } },
+    }),
   ]);
 }
 

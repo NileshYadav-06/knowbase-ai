@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { buildPrompt } from '../src/prompts/rag.prompt.js';
-import { checkCitations, findExcerpt } from '../src/services/citation.service.js';
+import { checkCitations, correctLabels, findExcerpt } from '../src/services/citation.service.js';
 
 const chunks = [{ id: 'a' }, { id: 'b' }, { id: 'c' }];
 
@@ -31,6 +31,21 @@ test('an answer without labels has no sources', () => {
   assert.deepEqual(checkCitations('NOT_FOUND', chunks), { text: '', sources: [] });
   assert.equal(checkCitations('Trust me.', chunks).sources.length, 0);
   assert.deepEqual(checkCitations('[S1][S2].', chunks), { text: '', sources: [] });
+});
+
+test('labels of the local AI are corrected with the words of the sources', () => {
+  const sources = [
+    { content: 'Every new employee chooses a laptop worth up to 1,800 euros.' },
+    { content: 'Each employee has a training budget of 1,200 euros per year.' },
+  ];
+  // One label for two statements, and for the wrong one
+  assert.equal(
+    correctLabels('You can choose a laptop worth up to 1,800 euros. The training budget is 1,200 euros per year. [S2]', sources),
+    'You can choose a laptop worth up to 1,800 euros. [S1] The training budget is 1,200 euros per year. [S2]',
+  );
+  // Another language: nothing to compare, so the label stays
+  assert.equal(correctLabels('Das Budget beträgt 1.200 Euro. [S2]', sources), 'Das Budget beträgt 1.200 Euro. [S2]');
+  assert.equal(correctLabels('NOT_FOUND', sources), 'NOT_FOUND');
 });
 
 test('the excerpt is the sentence that supports the statement', () => {

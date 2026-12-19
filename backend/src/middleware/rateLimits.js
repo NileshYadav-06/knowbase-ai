@@ -52,3 +52,25 @@ export const aiLimiter = rateLimit({
   legacyHeaders: false,
   handler: tooManyAttempts,
 });
+
+// Limits wrong guesses of the current password in the account settings.
+// One limit for all forms that ask for it, counted per user.
+export const passwordCheckLimiter = rateLimit({
+  windowMs: FIFTEEN_MINUTES,
+  limit: 10,
+  skipSuccessfulRequests: true,
+  keyGenerator: (req) => req.user.id,
+  standardHeaders: 'draft-8',
+  legacyHeaders: false,
+  handler: tooManyAttempts,
+});
+
+// Every check asks Ollama and Google, so it must not be called endlessly.
+export const statusLimiter = rateLimit({
+  windowMs: FIFTEEN_MINUTES,
+  limit: 60,
+  keyGenerator: (req) => req.user.id,
+  standardHeaders: 'draft-8',
+  legacyHeaders: false,
+  handler: tooManyAttempts,
+});

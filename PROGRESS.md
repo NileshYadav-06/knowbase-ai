@@ -4,9 +4,9 @@
 
 **Overall Status:** In Progress
 
-**Current Phase:** Phase 9 — Dashboard Data, Settings and Account (not started)
+**Current Phase:** None. All planned phases (0–11) are completed
 
-**Current Task:** Phase 8 finished; waiting for approval to start Phase 9.
+**Current Task:** None. The extras in `IMPLEMENTATION_PLAN.md` (P1) are optional
 
 **Last Updated:** 2026-12-19
 
@@ -23,9 +23,9 @@
 | 6 | PDF Processing and Embeddings | Completed |
 | 7 | Semantic Search, RAG and Chat API | Completed |
 | 8 | AI Chat Workspace | Completed |
-| 9 | Dashboard Data, Settings and Account | Not Started |
-| 10 | Testing and Security | Not Started |
-| 11 | Portfolio Readiness | Not Started |
+| 9 | Dashboard Data, Settings and Account | Completed |
+| 10 | Testing and Security | Completed |
+| 11 | Portfolio Readiness | Completed |
 
 Status options:
 - Not Started
@@ -36,7 +36,7 @@ Status options:
 ## 3. Current Work
 
 ### Current Objective
-Dashboard numbers, settings, password change and account deletion (Phase 9).
+None. Phase 11 is completed.
 
 ### Completed Tasks
 - [x] PRD reviewed.
@@ -68,6 +68,9 @@ Dashboard numbers, settings, password change and account deletion (Phase 9).
 | Phase 7 answers (search by meaning, Gemini with Ollama as backup, checked citations, chat API) | 2026-12-19 | 59 automated tests pass. Also tried with both real AIs on 11 questions and 3 PDFs. No chat screen yet (Phase 8) |
 | Phase 8 chat (new chat with document choice, chat history in the sidebar, answers with clickable sources, source panel with the marked sentence, copy, rename, delete, try again, Gemini notice) | 2026-12-19 | Checked in the browser on desktop and phone with Gemini and the local AI, including a lost connection, an unanswered question and a deleted document |
 | Small read-only admin page (status, numbers, failure reasons, accounts with last login) with an `ADMIN` role | 2026-12-19 | Requested after Phase 8. 67 automated tests pass. Admin role only through `npm run make-admin`; forgotten passwords through `npm run set-password` |
+| Phase 9 dashboard and settings (real numbers, recent documents and chats, name, Gemini on or off, AI status, password change, account deletion) | 2026-12-19 | 74 automated tests pass; checked in the browser with a separate copy of the app and the test database |
+| Phase 10 testing and security (PRD test plan, 30-question evaluation, security review, accessibility check) | 2026-12-19 | 81 automated tests passed. All results and known limits are in `TEST_REPORT.md` |
+| Phase 11 portfolio readiness (README, demo PDFs, screenshots, interview notes) | 2026-12-19 | README followed step by step on a fresh copy with a new Ubuntu and database: setup, demo with both AIs and all 82 tests work. Not repeated: installing Node.js, Ollama and WSL itself |
 
 Only list features that are implemented and verified.
 
@@ -84,6 +87,9 @@ Only list features that are implemented and verified.
 | B7 | Very dense text (long number tables, Chinese) can be longer than the 2,048 tokens the embedding model reads, so the end of such a chunk is not searchable | Low | Known limitation | A smaller `CHUNK_SIZE` helps. Normal English chunks use about 630 tokens |
 | B8 | The small local model sometimes writes clumsy sentences or repeats a detail wrongly | Medium | Known limitation | Its sources are always real, so answers can be checked. Gemini is clearly better |
 | B9 | The first local answer after a break can take about a minute | Low | Known limitation | Ollama has to load the model. The time limit for requests is 3 minutes |
+| B10 | A small malicious PDF could freeze the whole server | Critical | Resolved 2026-12-19 | PDFs are read in a separate thread with time and memory limits |
+| B11 | The fix for B10 broke PDF reading with `npm run dev`: every PDF was "damaged" | Critical | Resolved 2026-12-19 | The thread copied the start options and watch mode of the server. Now it gets neither, and no passwords or keys either. With a new test |
+| B12 | The first upload after a fresh install could restart the server with `npm run dev` | Medium | Resolved 2026-12-19 | Watch mode also watched the files the thread loads. Same fix as B11 |
 
 Severity:
 - Critical
@@ -119,9 +125,11 @@ Severity:
 | 2026-12-19 | Tests use their own database (`<name>_test`), created automatically, and run one file at a time | The background worker and the tests would otherwise take each other's documents; real data is never touched |
 | 2026-12-19 | The worker pauses after every PDF page | Without it a 1,000-page PDF froze all requests for 1.3 s (now 0.1 s) |
 | 2026-12-19 | Gemini model: `gemini-3.5-flash-lite` | Correct in all tries and about 1 s; the larger free models were overloaded. Can be changed in `.env` |
-| 2026-12-19 | Exact search in the user's own chunks instead of the shared HNSW index | The index returned 0 of 3 chunks for a small library. The index still exists but is unused; decide in Phase 10 whether to remove it |
+| 2026-12-19 | Exact search in the user's own chunks instead of the shared HNSW index | The index returned 0 of 3 chunks for a small library. The index is unused but stays (decision of the owner, 2026-12-19). Cost: saving 3,000 passages takes 7 to 10 s instead of 0.3 s |
 | 2026-12-19 | An answer without a real source is shown as "not found" | Trust over fluency (PRD 2.1) |
 | 2026-12-19 | Two roles (`USER`, `ADMIN`) and an admin page without any user content (PRD 7.14) | The owner needs to see how the app is doing; private documents stay private |
+| 2026-12-19 | A follow-up is also searched together with the question before it, and double questions in parts (changes the earlier decision to search only with the current question) | Two of 22 test questions missed their page without it. Still 5 passages, so no extra AI tokens |
+| 2026-12-19 | PDFs are read in a separate thread | One 121 KB file could freeze the server for 11 s |
 
 Record significant approved changes to the technology stack or architecture.
 
@@ -135,7 +143,7 @@ Record significant approved changes to the technology stack or architecture.
 | Authentication | Tested | Duplicate and simultaneous sign-ups, wrong login, logout, expired and fake sessions, other-website requests, 10-attempt lock |
 | PDF Processing | Tested | Page numbers, empty pages, scanned, damaged and protected PDFs, Ollama failing halfway, missing model, retry without duplicates, interrupted work, deletion during processing |
 | RAG Pipeline | Tested | Ownership, scope, invented citations, fallback cases, both AIs down, double click, deleted documents. Small evaluation with real AIs: fact, other words, follow-up, several passages, two documents, wrong assumption, not in files, hidden commands in a PDF. The full evaluation set is T10.2 |
-| Security | Not Tested | — |
+| Security | Tested | See `TEST_REPORT.md`, section 4 |
 
 ## 8. Blockers
 
@@ -146,7 +154,8 @@ Currently:
 
 ## 9. Next Actions
 
-1. Start Phase 9: real numbers on the dashboard, profile and AI settings, password change, account deletion.
+1. Owner: read the README and push the changes to GitHub.
+2. Optional: choose one of the P1 extras.
 
 ## 10. Update Rules for Claude
 

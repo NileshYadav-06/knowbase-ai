@@ -45,17 +45,22 @@ async function checkGemini() {
   }
 }
 
-// Everything at once, for the admin page
-export async function getSystemStatus() {
-  const [databaseIsUp, ollamaModels, gemini] = await Promise.all([isDatabaseUp(), getOllamaModels(), checkGemini()]);
+// Are the two AIs working? For the settings page.
+export async function getAiStatus() {
+  const [ollamaModels, gemini] = await Promise.all([getOllamaModels(), checkGemini()]);
 
   const neededModels = [env.embeddingModel, env.chatModel];
   return {
-    database: databaseIsUp ? 'ok' : 'down',
     ollama: ollamaModels ? 'ok' : 'down',
     // Models we need but that still have to be downloaded with "ollama pull"
     missingModels: ollamaModels ? neededModels.filter((model) => !ollamaModels.includes(model)) : [],
     gemini,
     geminiModel: env.geminiModel,
   };
+}
+
+// Everything at once, for the admin page
+export async function getSystemStatus() {
+  const [databaseIsUp, aiStatus] = await Promise.all([isDatabaseUp(), getAiStatus()]);
+  return { database: databaseIsUp ? 'ok' : 'down', ...aiStatus };
 }

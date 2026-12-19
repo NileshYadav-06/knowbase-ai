@@ -37,6 +37,29 @@ export function checkCitations(answerText, chunks) {
   return hasWords ? { text, sources } : { text: '', sources: [] };
 }
 
+// Gives every sentence the label of the chunk that contains most of its words.
+// If at least half of the words are not in any chunk, we can't tell. This happens
+// when the answer uses other words or another language than the document. If that
+// is so for all sentences, the labels from the model are the best we have.
+export function correctLabels(answerText, chunks) {
+  const chunkWords = chunks.map((chunk) => getWords(chunk.content));
+  let isAnySupported = false;
+
+  const sentences = answerText.replace(LABELS, '').split(/(?<=[.!?])\s+|\n+/);
+  const labelledSentences = sentences.filter((sentence) => sentence.trim()).map((sentence) => {
+    const words = [...getWords(sentence)];
+    const scores = chunkWords.map((known) => words.filter((word) => known.has(word)).length / words.length);
+    const bestScore = Math.max(...scores);
+    if (words.length === 0 || bestScore <= 0.5) {
+      return sentence.trim();
+    }
+    isAnySupported = true;
+    return `${sentence.trim()} [S${scores.indexOf(bestScore) + 1}]`;
+  });
+
+  return isAnySupported ? labelledSentences.join(' ') : answerText;
+}
+
 // Picks the part of a chunk that fits best to what the answer says.
 // A chunk can be half a page long, but people want to see the one sentence
 // that proves the answer. We look for the sentence that shares the most words.

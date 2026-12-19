@@ -233,7 +233,7 @@ Base path `/api`. All routes except auth/register/login and health require a ses
 | GET | `/admin/status` | Database, Ollama and Gemini status (admin only) |
 | GET | `/admin/overview` | Usage numbers without any content (admin only) |
 | GET | `/admin/accounts` | Accounts with last login, login state and counts (admin only) |
-| POST | `/settings/ai/test` | Test provider connection |
+| GET | `/settings/ai/status` | Really checks Ollama and Gemini (limited to 60 checks in 15 minutes) |
 
 Success response: the resource JSON. Error response (all endpoints):
 
@@ -259,7 +259,7 @@ stateDiagram-v2
 
 1. Multer writes the file to a temp location. The server checks size, MIME type and the `%PDF-` signature, then moves it to `storage/uploads/<userId>/<uuid>.pdf`.
 2. A `Document` row is created with status `processing`.
-3. The worker extracts text with pdfjs page by page. Whitespace is normalized and pages are saved to `DocumentPage`.
+3. The worker starts a separate thread (`jobs/readPdf.thread.js`) that extracts the text with pdfjs page by page. The thread is stopped after 60 seconds or 1 GB of memory, so a malicious PDF can't freeze the server. It also gets no environment variables, so it can't see passwords or keys. Whitespace is normalized and pages are saved to `DocumentPage`.
 4. If there is no readable text in the whole file, the document is marked `failed` ("scanned or empty PDFs are not supported").
 5. Each page is split into chunks of about 3,200 characters with about 480 characters of overlap, preferably after a paragraph or sentence. Chunks never cross pages.
 6. Chunks are embedded through Ollama in batches of 16 and inserted batch by batch.
@@ -297,8 +297,8 @@ flowchart TD
 ```
 
 How the parts work (verified in Phase 7):
-- **Search:** first selects the chunks the user may search, then compares all of them exactly. The shared HNSW index is not used, because it picks the closest chunks of all users first: in a test a small library found 0 of 3 chunks. The exact search took about 0.1 s with 10,000 chunks.
-- **Two answer styles:** Gemini writes `[S1]` labels into its text. The small local model fills in a JSON form (`answer`, `sources`), which was clearly more reliable.
+- **Search:** first selects the chunks the user may search, then compares all of them exactly. The shared HNSW index is not used, because it picks the closest chunks of all users first: in a test a small library found 0 of 3 chunks. The exact search took about 0.1 s with 10,000 chunks. A follow-up is also searched together with the question before it, and a double question in parts. The results take turns until there are 5 passages.
+- **Two answer styles:** Gemini writes `[S1]` labels into its text. The small local model fills in a JSON form (`answer`, `sources`), which was clearly more reliable. Its labels are then corrected: every sentence gets the passage that contains most of its words.
 - **Citations:** invented labels are removed and the rest is numbered in reading order. An answer without any real source is replaced by the "not found" reply.
 - **Excerpts:** the sentence of the chunk that shares the most words with the statement. It is worked out when a chat is opened, never stored.
 - **Trying again:** sending the same unanswered question again does not save it twice. A second question during an answer gets 409.
@@ -319,7 +319,9 @@ Prompt safety:
 - **Login:** look up the email → compare hashes → the same generic error for an unknown email or a wrong password.
 - **Session:** a 32-byte random token goes in the cookie; its SHA-256 hash is stored in the database with `expiresAt` (7 days). `requireAuth` rejects missing, unknown or expired sessions.
 - **Logout:** delete the session row and clear the cookie.
-- **Password change:** requires the current password; other sessions are deleted.
+- **Password change:** requires the current password; all other sessions are deleted.
+- **Account deletion:** requires the current password. Files are deleted first, then the database rows. If a file can't be deleted, the account and that document stay, the user is told how many are left, and can try again.
+- **Guessing the current password** in these two forms is limited to 10 wrong tries in 15 minutes per user.
 - **Ownership:** every service query includes `userId: req.user.id`. Client-supplied user IDs are never used.
 - **Admin role:** set only with `npm run make-admin` on the server. Admins see counts and account details. The ownership checks apply to them too, so they can't open other people's documents or chats.
 
@@ -336,7 +338,7 @@ Prompt safety:
 - Input validation with zod on every route. Prisma for parameterized queries; raw vector SQL only through tagged templates.
 - Upload: server-side size limit, MIME + signature check, safe names.
 - Rate limits: auth (strict), upload, AI messages.
-- `helmet` headers. CORS is unnecessary because of the same-origin proxy, so Express rejects cross-origin requests with an Origin check.
+- `helmet` headers. CORS is unnecessary because of the same-origin proxy, so Express rejects cross-origin requests with an Origin check. The pages of Next.js get their own security headers in `next.config.mjs`.
 - Secrets live only in `backend/.env`. The Gemini key never reaches the browser.
 - Cross-user isolation through owner-filtered queries; tests try to access another user's resources.
 - Prompt-injection handling as described in §9.
